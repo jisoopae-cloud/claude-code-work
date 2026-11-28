@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>골프 홀 뽑기</title>
+<style>
+  :root { color-scheme: light dark; --red:#d32f2f; --blue:#1976d2; --black:#212121; }
+  * { box-sizing: border-box; }
+  body { font-family: "Malgun Gothic", system-ui, sans-serif; max-width: 560px; margin: 0 auto; padding: 20px 14px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .note { font-size: 13px; opacity: .7; margin: 0 0 16px; }
+  .hole { display:flex; align-items:center; justify-content:center; gap:14px; margin: 8px 0 16px; }
+  .hole b { font-size: 28px; min-width: 110px; text-align:center; }
+  .hole button { width:44px; height:44px; font-size:20px; border-radius:50%; border:1px solid #888; background:none; color:inherit; cursor:pointer; }
+  .cards { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:16px; }
+  .card { perspective: 800px; height: 130px; }
+  .inner { position:relative; width:100%; height:100%; transition: transform .6s; transform-style: preserve-3d; }
+  .card.flip .inner { transform: rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; }
+  .back { background: repeating-linear-gradient(45deg,#2e7d32,#2e7d32 10px,#388e3c 10px,#388e3c 20px); color:#fff; font-size:20px; }
+  .front { transform: rotateY(180deg); color:#fff; }
+  .front .name { font-size:24px; }
+  .front .tag { font-size:15px; margin-top:6px; opacity:.95; }
+  .red { background: var(--red); } .blue { background: var(--blue); } .black { background: var(--black); border:2px solid gold; }
+  .spare { grid-column: 1 / -1; text-align:center; font-size:14px; opacity:.75; min-height:1.4em; }
+  #draw { width:100%; font: bold 20px inherit; padding:16px; border:0; border-radius:12px; background:#2e7d32; color:#fff; cursor:pointer; }
+  #draw:disabled { opacity:.5; }
+  .row2 { display:flex; gap:8px; margin-top:10px; }
+  .row2 button { flex:1; font:inherit; padding:10px; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; margin-top:20px; font-size:14px; }
+  th, td { border-bottom:1px solid #8884; padding:6px 4px; text-align:center; }
+  .dot { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:middle; }
+  .dot.red { background:var(--red); } .dot.blue { background:var(--blue); } .dot.black { background:var(--black); outline:2px solid gold; }
+  tr.cur { background:#2e7d3222; }
+</style>
+</head>
+<body>
+  <h1>⛳ 골프 홀 뽑기</h1>
+  <p class="note">빨강 2 · 파랑 2 · 검정(조커) 1 중 한 장씩 랜덤 배정됩니다.</p>
+
+  <div class="hole">
+    <button id="prev" aria-label="이전 홀">◀</button>
+    <b id="holeLabel">1번 홀</b>
+    <button id="next" aria-label="다음 홀">▶</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <button id="draw">🎲 뽑기!</button>
+  <div class="row2">
+    <button id="reset">전체 기록 초기화</button>
+  </div>
+
+  <table>
+    <thead><tr id="thead"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+<script>
+const PLAYERS = ["차미영","박병규","배지수","김상균"];
+const DECK = ["red","red","blue","blue","black"];
+const LABEL = {red:"빨강팀", blue:"파랑팀", black:"조커 🃏"};
+const KEY = "golf-draw-v1";
+
+let state = { hole: 1, results: {} };   // results[hole] = [color per player]
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+function shuffle(a){
+  a = a.slice();
+  for (let i=a.length-1;i>0;i--){
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i+1);
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+const $ = id => document.getElementById(id);
+
+function renderCards(reveal){
+  const res = state.results[state.hole];
+  const box = $("cards"); box.innerHTML = "";
+  PLAYERS.forEach((p,i)=>{
+    const c = document.createElement("div");
+    c.className = "card" + (res && reveal ? " flip" : "");
+    const color = res ? res[i] : "";
+    c.innerHTML = `<div class="inner">
+      <div class="face back">${p}</div>
+      <div class="face front ${color}"><span class="name">${p}</span><span class="tag">${color?LABEL[color]:""}</span></div>
+    </div>`;
+    box.appendChild(c);
+  });
+  const s = document.createElement("div"); s.className="spare";
+  s.textContent = res && reveal ? "" : (res ? "" : "뽑기 버튼을 눌러주세요");
+  box.appendChild(s);
+  $("holeLabel").textContent = state.hole + "번 홀";
+  $("draw").textContent = res ? "🔁 다시 뽑기" : "🎲 뽑기!";
+}
+
+function renderTable(){
+  $("thead").innerHTML = "<th>홀</th>" + PLAYERS.map(p=>`<th>${p}</th>`).join("");
+  let h = "";
+  for (let n=1;n<=18;n++){
+    const r = state.results[n];
+    h += `<tr class="${n===state.hole?"cur":""}"><td>${n}</td>` +
+      PLAYERS.map((_,i)=>`<td>${r?`<span class="dot ${r[i]}" title="${LABEL[r[i]]}"></span>`:"-"}</td>`).join("") + "</tr>";
+  }
+  $("tbody").innerHTML = h;
+}
+
+function show(reveal){ renderCards(reveal); renderTable(); }
+
+function go(n){
+  state.hole = Math.min(18, Math.max(1, n));
+  save();
+  show(!!state.results[state.hole]);
+}
+
+$("draw").onclick = () => {
+  const btn = $("draw"); btn.disabled = true;
+  state.results[state.hole] = shuffle(DECK).slice(0,4);   // 1장은 남음
+  save();
+  renderCards(false); renderTable();
+  const cards = document.querySelectorAll(".card");
+  cards.forEach((c,i)=> setTimeout(()=>c.classList.add("flip"), 300 + i*500));
+  setTimeout(()=>{ btn.disabled = false; }, 300 + cards.length*500);
+};
+$("prev").onclick = () => go(state.hole-1);
+$("next").onclick = () => go(state.hole+1);
+$("reset").onclick = () => {
+  if (confirm("18홀 전체 기록을 지울까요?")) { state = {hole:1, results:{}}; save(); show(false); }
+};
+
+show(!!state.results[state.hole]);
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6c5ce7"><link rel="icon" href="icon-192.png">
 <title>악보 찾기</title>
 <style>
   body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px 16px;background:#111;color:#eee;text-align:center}
@@ -11,7 +12,7 @@
   input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#eee;margin:6px 0}
   #status{margin:20px 0;min-height:1.5em}
   .card{background:#1c1c1e;border-radius:12px;padding:16px;margin-top:16px}
-  a.link{display:block;margin:8px 0;padding:12px;border-radius:8px;background:#2a2a2e;color:#a29bfe;text-decoration:none}
+  a.link{display:block;margin:8px 0;padding:16px;font-size:17px;border-radius:8px;background:#2a2a2e;color:#a29bfe;text-decoration:none}
   small{color:#888}
 </style>
 </head>
@@ -82,13 +83,14 @@ $('go').onclick = async () => {
     const links = sheetLinks(title, artist);
     $('result').innerHTML = '<div class="card">' + links.map(([n,u]) =>
       `<a class="link" href="${u}" target="_blank" rel="noopener">${n}에서 악보 보기</a>`).join('') + '</div>';
-    window.open(links[0][1], '_blank');   // 첫 결과 자동 열기 (팝업 차단 시 위 링크 클릭)
+    try{ window.open(links[0][1], '_blank'); }catch(_){}  // 폰에서 막히면 아래 링크를 누르세요
   }catch(e){
     $('status').textContent = '오류: ' + e.message;
   }finally{
     $('go').disabled = false;
   }
 };
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

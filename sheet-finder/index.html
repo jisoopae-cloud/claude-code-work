@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>악보 찾기</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:24px 16px;background:#111;color:#eee;text-align:center}
+  button{font-size:18px;padding:14px 28px;border:0;border-radius:999px;background:#6c5ce7;color:#fff;cursor:pointer}
+  button:disabled{opacity:.5}
+  input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#eee;margin:6px 0}
+  #status{margin:20px 0;min-height:1.5em}
+  .card{background:#1c1c1e;border-radius:12px;padding:16px;margin-top:16px}
+  a.link{display:block;margin:8px 0;padding:12px;border-radius:8px;background:#2a2a2e;color:#a29bfe;text-decoration:none}
+  small{color:#888}
+</style>
+</head>
+<body>
+<h1>🎼 악보 찾기</h1>
+<p>지금 나오는 노래를 들려주면 곡을 인식하고 악보 검색 페이지를 열어줘요.</p>
+
+<div class="card">
+  <label>AudD API 토큰 (<a href="https://dashboard.audd.io" target="_blank" style="color:#a29bfe">무료 발급</a>)</label>
+  <input id="token" type="password" placeholder="api_token">
+  <small>이 브라우저에만 저장됩니다.</small>
+</div>
+
+<p><button id="go">🎤 듣기 시작</button></p>
+<div id="status"></div>
+<div id="result"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+$('token').value = localStorage.getItem('audd_token') || '';
+const RECORD_MS = 10000;
+
+function sheetLinks(title, artist){
+  const q = encodeURIComponent(`${title} ${artist}`);
+  return [
+    ['MuseScore', `https://musescore.com/sheetmusic?text=${q}`],
+    ['Musicnotes', `https://www.musicnotes.com/search/go?w=${q}`],
+    ['Google 검색 (악보 PDF)', `https://www.google.com/search?q=${encodeURIComponent(title+' '+artist+' 악보 sheet music')}`],
+    ['8notes', `https://www.8notes.com/search/?q=${q}`],
+  ];
+}
+
+async function record(ms){
+  const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const rec = new MediaRecorder(stream);
+  const chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  rec.start();
+  await new Promise(r => setTimeout(r, ms));
+  rec.stop(); await done;
+  stream.getTracks().forEach(t => t.stop());
+  return new Blob(chunks, {type: rec.mimeType});
+}
+
+async function identify(blob, token){
+  const fd = new FormData();
+  fd.append('api_token', token);
+  fd.append('file', blob, 'clip.webm');
+  const res = await fetch('https://api.audd.io/', {method:'POST', body:fd});
+  return res.json();
+}
+
+$('go').onclick = async () => {
+  const token = $('token').value.trim();
+  if(!token){ $('status').textContent = 'API 토큰을 먼저 입력해주세요.'; return; }
+  localStorage.setItem('audd_token', token);
+  $('go').disabled = true; $('result').innerHTML = '';
+  try{
+    $('status').textContent = `🎧 ${RECORD_MS/1000}초 동안 듣는 중...`;
+    const blob = await record(RECORD_MS);
+    $('status').textContent = '🔍 곡 찾는 중...';
+    const data = await identify(blob, token);
+    if(data.status !== 'success') throw new Error(data.error?.error_message || '요청 실패');
+    if(!data.result){ $('status').textContent = '곡을 인식하지 못했어요. 소리를 키우거나 가까이서 다시 시도해주세요.'; return; }
+    const {title, artist} = data.result;
+    $('status').textContent = `✅ ${title} — ${artist}`;
+    const links = sheetLinks(title, artist);
+    $('result').innerHTML = '<div class="card">' + links.map(([n,u]) =>
+      `<a class="link" href="${u}" target="_blank" rel="noopener">${n}에서 악보 보기</a>`).join('') + '</div>';
+    window.open(links[0][1], '_blank');   // 첫 결과 자동 열기 (팝업 차단 시 위 링크 클릭)
+  }catch(e){
+    $('status').textContent = '오류: ' + e.message;
+  }finally{
+    $('go').disabled = false;
+  }
+};
+</script>
+</body>
+</html>

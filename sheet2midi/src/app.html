@@ -6,99 +6,118 @@
 <title>PDF 악보 → MIDI 변환·연주</title>
 <meta name="claude:search" content="PDF 악보를 올리면 브라우저에서 오선과 음표를 인식해 MIDI로 바꾸고 바로 연주해 주는 도구입니다. 템포와 전조를 조절하고 인식된 음표를 클릭해 끄거나 켤 수 있으며, 피아노 롤과 악보 위 음표 표시가 함께 보입니다. 밝은 배경의 도구형 페이지이며 악보 변환기, sheet music to MIDI, OMR 같은 이름으로도 부를 수 있습니다.">
 <style>
-  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --mute:#777; --acc:#2b6cb0; --ok:#2f855a; --line:#ddd; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:14px 20px; background:#1f2937; color:#fff; }
-  header h1 { margin:0; font-size:18px; }
-  header p { margin:4px 0 0; font-size:12px; color:#cbd5e0; }
-  main { display:grid; grid-template-columns: 320px 1fr; gap:16px; padding:16px; max-width:1400px; margin:0 auto; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
-  .card h2 { margin:0 0 10px; font-size:14px; }
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --mute:#777; --acc:#2b6cb0; --line:#ddd; --bar:72px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-padding-bottom: calc(var(--bar) + 24px); }
+  body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--ink); padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 12px); }
+  header { padding:10px 14px; background:#1f2937; color:#fff; }
+  header h1 { margin:0; font-size:16px; }
+  header p { margin:3px 0 0; font-size:11px; color:#cbd5e0; }
+  main { max-width:960px; margin:0 auto; padding:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+  details.card > summary { font-size:14px; font-weight:600; cursor:pointer; padding:2px 0; list-style:none; }
+  details.card > summary::before { content:"▸ "; color:var(--mute); }
+  details.card[open] > summary::before { content:"▾ "; }
   label { display:block; font-size:12px; color:var(--mute); margin:10px 0 3px; }
-  select, input[type=number] { width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; font-size:14px; }
-  input[type=range] { width:100%; }
-  button { padding:9px 14px; border:0; border-radius:7px; background:var(--acc); color:#fff; font-size:14px; cursor:pointer; }
+  select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:16px; background:#fff; }
+  input[type=range] { width:100%; height:32px; }
+  button { padding:0 16px; min-height:46px; border:0; border-radius:10px; background:var(--acc); color:#fff; font-size:16px; cursor:pointer; touch-action:manipulation; }
   button.sec { background:#e2e8f0; color:#222; }
   button:disabled { opacity:.4; cursor:not-allowed; }
   .row { display:flex; gap:8px; flex-wrap:wrap; }
-  #drop { border:2px dashed #a0aec0; border-radius:10px; padding:26px 10px; text-align:center; color:var(--mute); cursor:pointer; font-size:14px; }
+  #drop { border:2px dashed #a0aec0; border-radius:12px; padding:22px 10px; text-align:center; color:var(--mute); cursor:pointer; font-size:15px; }
   #drop.over { border-color:var(--acc); background:#ebf4ff; }
   #status { font-size:12px; color:var(--mute); margin-top:8px; min-height:16px; white-space:pre-line; }
-  #pages { display:flex; flex-direction:column; gap:14px; }
-  .pagewrap { position:relative; background:#fff; border:1px solid var(--line); box-shadow:0 1px 4px rgba(0,0,0,.1); width:max-content; max-width:100%; }
-  .pagewrap canvas { display:block; max-width:100%; height:auto; }
+  #stat { font-size:12px; color:#444; margin-top:6px; white-space:pre-line; }
+  #roll { width:100%; height:84px; background:#fafafa; border:1px solid var(--line); border-radius:8px; display:block; }
+  #viewer { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:8px; }
+  #pages { display:flex; flex-direction:column; gap:12px; width:100%; }
+  .pagewrap { position:relative; overflow:hidden; background:#fff; border:1px solid var(--line); box-shadow:0 1px 4px rgba(0,0,0,.1); flex:none; width:100%; }
+  .pagewrap canvas { display:block; width:100%; height:auto; max-width:none; }
   .pagewrap svg { position:absolute; left:0; top:0; width:100%; height:100%; }
   .nh { cursor:pointer; }
-  .nh circle { fill:rgba(43,108,176,.25); stroke:#2b6cb0; stroke-width:2; }
+  .nh circle { fill:rgba(43,108,176,.22); stroke:#2b6cb0; stroke-width:2; }
   .nh.off circle { fill:rgba(200,0,0,.08); stroke:#c53030; stroke-dasharray:4 3; }
-  .nh.on circle { fill:rgba(47,133,90,.55); stroke:#2f855a; }
+  .nh.on circle { fill:rgba(47,133,90,.75); stroke:#22663f; stroke-width:4; }
   .nh.tiedn circle { stroke-dasharray:2 3; }
   rect.rest { fill:rgba(128,128,128,.12); stroke:#888; stroke-dasharray:4 3; stroke-width:2; }
   text.restl { font-size:18px; fill:#555; paint-order:stroke; stroke:#fff; stroke-width:4px; }
   .nh text { font-size:22px; fill:#1a365d; paint-order:stroke; stroke:#fff; stroke-width:4px; pointer-events:none; }
-  #roll { width:100%; height:110px; background:#fafafa; border:1px solid var(--line); border-radius:6px; }
-  .hint { font-size:12px; color:var(--mute); line-height:1.5; }
-  .stat { font-size:13px; margin-top:6px; }
+  .cur-band { fill:rgba(229,62,62,.10); }
+  .cur-line { stroke:#e53e3e; stroke-width:6; stroke-linecap:round; }
+  .hint { font-size:12px; color:var(--mute); line-height:1.6; margin-top:8px; }
+  /* 하단 고정 플레이어 */
+  #bar { position:fixed; left:0; right:0; bottom:0; z-index:10; background:#1f2937; color:#fff; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -2px 10px rgba(0,0,0,.25); }
+  #barin { max-width:960px; margin:0 auto; display:grid; grid-template-columns:auto 1fr auto; gap:8px 10px; align-items:center; }
+  #bar button { min-height:44px; min-width:44px; padding:0 12px; font-size:18px; }
+  #bar button.sec { background:#374151; color:#fff; }
+  #bar .tempo { grid-column:1 / -1; display:flex; align-items:center; gap:8px; font-size:12px; color:#cbd5e0; }
+  #bar .tempo input { flex:1; }
+  #bar .btns { display:flex; gap:6px; }
+  #time { font-size:12px; color:#cbd5e0; text-align:center; min-width:64px; }
+  @media (min-width: 700px) { #bar button { font-size:15px; } }
 </style>
 </head>
 <body>
 <header>
   <h1>🎼 PDF 악보 → MIDI 변환·연주</h1>
-  <p>PDF를 올리면 브라우저 안에서 악보를 분석해 MIDI로 만들고 바로 연주합니다. 파일은 외부로 전송되지 않습니다.</p>
+  <p>PDF를 올리면 악보를 분석해 MIDI로 만들고 연주합니다. 파일은 외부로 전송되지 않아요.</p>
 </header>
 <main>
-  <aside>
-    <div class="card">
-      <h2>1. PDF 올리기</h2>
-      <div id="drop">여기에 PDF를 끌어놓거나 클릭해서 선택<input id="file" type="file" accept="application/pdf" hidden></div>
-      <div id="status"></div>
-    </div>
-    <div class="card">
-      <h2>2. 악보 설정</h2>
-      <label>음자리표</label>
-      <select id="clef">
-        <option value="auto">자동 감지 (권장)</option>
-        <option value="treble">높은음자리표 (모든 단)</option>
-        <option value="bass">낮은음자리표 (모든 단)</option>
-        <option value="grand">피아노 대보표 (위=높은음, 아래=낮은음)</option>
-      </select>
-      <label>조표 (Key)</label>
-      <select id="key"><option value="auto">자동 감지 (권장)</option></select>
-      <label>박자 (자동 = 마디 안 음표 길이로 계산)</label>
-      <select id="ts"><option value="auto">자동 감지</option><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option><option value="3.5">7/8</option></select>
-      <div class="row" style="margin-top:12px"><button id="analyze" disabled>분석 / 다시 분석</button></div>
-    </div>
-    <div class="card">
-      <h2>3. 연주 / 저장</h2>
-      <label>템포: <b id="bpmv">100</b> BPM</label>
-      <input id="bpm" type="range" min="40" max="220" value="100">
-      <label>전조 (반음): <b id="trv">0</b></label>
-      <input id="tr" type="range" min="-12" max="12" value="0">
-      <div class="row" style="margin-top:12px">
-        <button id="play" disabled>▶ 연주</button>
-        <button id="stop" class="sec" disabled>■ 정지</button>
-        <button id="dl" class="sec" disabled>⬇ .mid 저장</button>
-      </div>
-      <div class="stat" id="stat"></div>
-    </div>
-    <div class="card hint">
+  <div class="card">
+    <div id="drop">📄 PDF 악보 선택 (눌러서 고르기 / 끌어놓기)<input id="file" type="file" accept="application/pdf" hidden></div>
+    <div id="status"></div>
+  </div>
+
+  <details class="card" id="setcard">
+    <summary>악보 설정 (자동 감지 · 필요할 때만 바꾸세요)</summary>
+    <label>음자리표</label>
+    <select id="clef">
+      <option value="auto">자동 감지 (권장)</option>
+      <option value="treble">높은음자리표 (모든 단)</option>
+      <option value="bass">낮은음자리표 (모든 단)</option>
+      <option value="grand">피아노 대보표 (위=높은음, 아래=낮은음)</option>
+    </select>
+    <label>조표 (Key)</label>
+    <select id="key"><option value="auto">자동 감지 (권장)</option></select>
+    <label>박자 (자동 = 마디 안 음표 길이로 계산)</label>
+    <select id="ts"><option value="auto">자동 감지</option><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option><option value="3.5">7/8</option></select>
+    <label>전조 (반음): <b id="trv">0</b></label>
+    <input id="tr" type="range" min="-12" max="12" value="0">
+    <div class="row" style="margin-top:12px"><button id="analyze" disabled>다시 분석</button></div>
+  </details>
+
+  <div class="card">
+    <canvas id="roll" width="1000" height="84"></canvas>
+    <div id="stat"></div>
+  </div>
+
+  <div id="viewer"><div id="pages"></div></div>
+
+  <details class="card" style="margin-top:10px">
+    <summary>안내 · 인식 범위</summary>
+    <div class="hint">
       <b>인식하는 것</b><br>
       오선·음자리표(높은음/낮은음/알토/테너, 자동)·조표(자동)·마디선, 음표 길이(온~16분음표, 점음표), 화음, 쉼표, 임시표(♯♭♮, 마디 안에서 유지), 붙임줄, 셋잇단음표, 대보표·여러 단 시스템, 기울어진 스캔본(자동 보정).<br><br>
       <b>인식하지 못하는 것</b><br>
-      한 오선 안의 여러 성부(성부별 줄기), 꾸밈음·장식음, 도돌이표·다카포 같은 반복 기호, 겹붙임줄·이음줄 연주법, 강약·발상 기호, 5·6·7잇단음표, 손글씨 악보.<br><br>
+      한 오선 안의 여러 성부, 꾸밈음·장식음, 도돌이표 같은 반복 기호, 강약·발상 기호, 5·6·7잇단음표, 손글씨 악보.<br><br>
       <b>팁</b><br>
-      · 파란 원 = 인식된 음표, 클릭하면 그 음표를 끄거나 켤 수 있어요. 점선 상자 = 쉼표(쉬는 박수 표시).<br>
-      · 결과가 어긋나면 음자리표·조표·박자를 직접 고르고 다시 분석해 보세요.<br>
-      · 선명한 PDF일수록 정확합니다. 스캔본은 150dpi 이상을 권장해요.
+      · 파란 원 = 인식된 음표(눌러서 끄기/켜기), 점선 상자 = 쉼표.<br>
+      · 연주 중에는 빨간 선이 지금 위치를 따라가고, 연주되는 음표는 초록색으로 켜져요.<br>
+      · 악보가 작게 보이면 아래 🔍＋ 버튼으로 확대하고 좌우로 밀어 보세요.<br>
+      · 결과가 어긋나면 설정에서 음자리표·조표·박자를 직접 고르고 다시 분석하세요.
     </div>
-  </aside>
-  <section>
-    <div class="card"><h2>피아노 롤</h2><canvas id="roll" width="1000" height="110"></canvas></div>
-    <div id="pages"></div>
-  </section>
+  </details>
 </main>
+
+<div id="bar">
+  <div id="barin">
+    <div class="btns"><button id="play" disabled aria-label="연주">▶</button><button id="stop" class="sec" disabled aria-label="정지">■</button></div>
+    <div id="time">0:00 / 0:00</div>
+    <div class="btns"><button id="zout" class="sec" aria-label="축소">🔍−</button><button id="zin" class="sec" aria-label="확대">🔍＋</button><button id="dl" class="sec" disabled aria-label="MIDI 저장">⬇</button></div>
+    <div class="tempo"><span>템포 <b id="bpmv">100</b></span><input id="bpm" type="range" min="40" max="220" value="100"></div>
+  </div>
+</div>
 
 <script>/*PDFJS*/</script>
 <script>/*PDFWORKER*/</script>
@@ -133,7 +152,7 @@ async function loadFile(file) {
   status("PDF 읽는 중…");
   const buf = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  S.pdf = pdf; S.pages = []; S.notes = []; S.skewed = []; S.fileName = file.name.replace(/\.pdf$/i,"");
+  S.pdf = pdf; S.pages = []; S.notes = []; S.skewed = []; S.autoZoom = true; S.scrolled = false; S.fileName = file.name.replace(/\.pdf$/i,"");
   $("pages").innerHTML = "";
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
@@ -154,6 +173,7 @@ async function loadFile(file) {
     $("pages").appendChild(wrap);
     S.pages.push({ canvas: cv, svg, w: cv.width, h: cv.height });
   }
+  setZoom(S.zoom);
   status(`${file.name}\n${pdf.numPages}쪽 로드 완료. 분석을 시작합니다…`);
   $("analyze").disabled = false;
   await analyze();
@@ -801,6 +821,7 @@ async function analyze() {
   const clefOpt = $("clef").value, keyOpt = $("key").value, tsOpt = $("ts").value;
   const all = [], rests = [];
   let stavesTotal = 0, sysStart = 0;
+  const systems = [];
   const info = { clefs:new Set(), keys:new Set(), ties:0, triplets:0, restsN:0 };
   for (let pi=0; pi<S.pages.length; pi++) {
     const pg = S.pages[pi];
@@ -815,6 +836,10 @@ async function analyze() {
     stavesTotal += staves.length;
     for (const sysIdx of groupSystems(img, staves)) {
       const members = sysIdx.map(i => reads[i]);
+      const sid = systems.length;
+      const stFirst = staves[sysIdx[0]], stLast = staves[sysIdx[sysIdx.length-1]];
+      systems.push({ d: stFirst.d, page: pi, t0: sysStart, t1: sysStart, y0: stFirst.lines[0] - stFirst.d*1.8, y1: stLast.lines[4] + stLast.d*1.8,
+                     xStart: Math.min(...sysIdx.map(i => staves[i].x0)), xEnd: Math.max(...sysIdx.map(i => staves[i].x1)) });
       // 이 시스템의 마디선(모든 오선의 합집합, 가까운 것은 하나로)
       const d0 = members[0].d;
       const barX = [].concat(...members.map(m => m.bars)).sort((a,b)=>a-b);
@@ -892,7 +917,7 @@ async function analyze() {
           for (const ev of evs) {
             if (ev.type === "rest") {
               const dur = ev.rest.whole ? mLen[k] : ev.beats;
-              rests.push({ page:pi, px:ev.rest.px, py:ev.rest.py, w:ev.rest.w, h:ps.m.d*2, beats:dur, start:t });
+              rests.push({ sys:sid, page:pi, px:ev.rest.px, py:ev.rest.py, w:ev.rest.w, h:ps.m.d*2, beats:dur, start:t });
               info.restsN++;
               if (ev.rest.whole) { t = mStart[k] + mLen[k]; } else t += ev.beats;
               continue;
@@ -909,7 +934,7 @@ async function analyze() {
               if (ps.key < 0 && FLAT_ORDER.slice(0,-ps.key).includes(step)) alter = -1;
               if (n.acc) state.set(idx, n.acc === "sharp" ? 1 : n.acc === "flat" ? -1 : 0);
               if (state.has(idx)) alter = state.get(idx);
-              const note = { midi: midiOf(idx, alter), start: t, beats, track, page: pi, px: n.px, py: n.py, r: ps.m.d*0.75, on: true, pos: n.pos, srcHead: n };
+              const note = { sys:sid, midi: midiOf(idx, alter), start: t, beats, track, page: pi, px: n.px, py: n.py, r: ps.m.d*0.75, on: true, pos: n.pos, srcHead: n };
               n.note = note;
               if (tiedPrev) {
                 const src = ev.tiedFrom.find(tf => tf.from.pos === n.pos);
@@ -921,21 +946,38 @@ async function analyze() {
           }
         });
       });
+      systems[sid].t1 = acc;
       sysStart = acc;
     }
   }
   S.notes = all;   // 붙임줄 뒤쪽 음표(tied)는 화면에만 표시하고 소리는 내지 않는다
   S.rests = rests;
+  // 시스템별 (시각 → x) 대응표: 재생 위치 표시용
+  systems.forEach((sy, id) => {
+    const pts = [];
+    all.filter(n => n.sys === id).forEach(n => pts.push({ t:n.start, x:n.px }));
+    rests.filter(r => r.sys === id).forEach(r => pts.push({ t:r.start, x:r.px }));
+    pts.sort((a,b)=>a.t-b.t || a.x-b.x);
+    const mono = []; let mx = -1;
+    for (const q of pts) { if (q.x < mx) continue; if (mono.length && mono[mono.length-1].t === q.t) continue; mono.push(q); mx = q.x; }
+    if (!mono.length) mono.push({ t:sy.t0, x:sy.xStart });
+    mono.push({ t:Math.max(sy.t1, mono[mono.length-1].t + 0.01), x:sy.xEnd });
+    sy.pts = mono;
+  });
+  S.systems = systems;
+  applyCrops();
   S.stavesTotal = stavesTotal;
   S.info = info;
   drawOverlays();
   drawRoll();
+  updateTime(0);
   const secs = totalBeats() * 60 / +$("bpm").value;
   const clefNames = { treble:"높은음", bass:"낮은음", alto:"알토", tenor:"테너" };
   $("stat").textContent = `오선 ${stavesTotal}단 · 음표 ${S.notes.length}개 · 쉼표 ${rests.length}개 · 약 ${Math.round(secs)}초\n` +
     `음자리표 ${[...info.clefs].map(c=>clefNames[c]||c).join("/")} · 조표 ${[...info.keys].map(k=>k===0?"없음":k>0?"♯"+k:"♭"+(-k)).join("/")}` +
     (info.ties ? ` · 붙임줄 ${info.ties}` : "") + (info.triplets ? ` · 셋잇단 ${info.triplets}` : "") + (S.skewed && S.skewed.length ? ` · 기울기 보정 ${S.skewed.join("°, ")}°` : "");
   status(S.notes.length ? "분석 완료. ▶ 연주를 눌러 보세요." : "음표를 찾지 못했습니다. 설정을 바꿔 다시 분석해 보세요.");
+  if (S.notes.length && !S.scrolled) { S.scrolled = true; setTimeout(() => $("viewer").scrollIntoView({ behavior:"smooth", block:"start" }), 100); }
   $("play").disabled = !S.notes.length; $("dl").disabled = !S.notes.length; $("stop").disabled = !S.notes.length;
 }
 
@@ -970,6 +1012,82 @@ function drawOverlays() {
     t.setAttribute("x", r.px - r.w*0.6); t.setAttribute("y", r.py - r.h*0.7); t.setAttribute("class","restl");
     t.textContent = "쉼 " + (Math.round(r.beats*100)/100); svg.appendChild(t);
   });
+  ensureCursors();
+}
+
+// 악보가 있는 부분만 잘라서 보여 준다 (폰에서 음표가 훨씬 크게 보인다)
+function applyCrops() {
+  const anySys = (S.systems||[]).length > 0;
+  S.pages.forEach((p, i) => {
+    const sy = (S.systems||[]).filter(q => q.page === i);
+    const wrap = p.svg.parentElement, cv = p.canvas;
+    let cx=0, cy=0, cw=p.w, ch=p.h;
+    if (sy.length) {
+      const d = sy[0].d;
+      const x0 = Math.max(0, Math.min(...sy.map(q=>q.xStart)) - d*4), x1 = Math.min(p.w, Math.max(...sy.map(q=>q.xEnd)) + d*1.5);
+      const y0 = Math.max(0, Math.min(...sy.map(q=>q.y0)) - d*2), y1 = Math.min(p.h, Math.max(...sy.map(q=>q.y1)) + d*2);
+      if (x1-x0 > p.w*0.2 && y1-y0 > d*4) { cx=x0; cy=y0; cw=x1-x0; ch=y1-y0; }
+    }
+    wrap.style.display = (anySys && !sy.length) ? "none" : "";   // 악보가 없는 빈 쪽은 숨긴다
+    wrap.style.aspectRatio = cw + " / " + ch;
+    cv.style.width = (p.w/cw*100) + "%";
+    cv.style.marginLeft = (-cx/cw*100) + "%";
+    cv.style.marginTop = (-cy/cw*100) + "%";
+    p.svg.setAttribute("viewBox", `${cx} ${cy} ${cw} ${ch}`);
+    p.cropW = cw; p.d = sy.length ? sy[0].d : 0;
+  });
+  // 처음 열 때: 오선 간격이 화면에서 약 8px 이상 되도록 자동 확대 (폰에서 음표가 읽히게)
+  if (S.autoZoom) {
+    S.autoZoom = false;
+    const p = S.pages.find(q => q.d);
+    if (p) { const w = $("pages").clientWidth || innerWidth; const dcss = p.d * w / p.cropW; setZoom(Math.min(4, Math.max(1, Math.ceil(8/dcss*2)/2))); }
+  }
+}
+
+function ensureCursors() {
+  S.pages.forEach(p => {
+    const mk = (tag, cls) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); e.setAttribute("class", cls); e.style.display = "none"; p.svg.appendChild(e); return e; };
+    p.band = mk("rect","cur-band"); p.line = mk("line","cur-line");
+  });
+}
+function cursorAt(beat) {
+  const sy = (S.systems||[]).find(q => beat >= q.t0 && beat < q.t1) || null;
+  if (!sy) return null;
+  const pts = sy.pts; let x = pts[0].x;
+  for (let i=0;i<pts.length-1;i++) {
+    if (beat >= pts[i].t && beat < pts[i+1].t) { const f = (beat-pts[i].t)/(pts[i+1].t-pts[i].t); x = pts[i].x + (pts[i+1].x-pts[i].x)*f; break; }
+    if (beat >= pts[pts.length-1].t) x = pts[pts.length-1].x;
+  }
+  return { sy, x };
+}
+function showCursor(beat, follow) {
+  const c = beat == null ? null : cursorAt(beat);
+  S.pages.forEach((p, i) => {
+    if (!p.line) return;
+    if (!c || c.sy.page !== i) { p.line.style.display = p.band.style.display = "none"; return; }
+    p.line.setAttribute("x1", c.x); p.line.setAttribute("x2", c.x); p.line.setAttribute("y1", c.sy.y0); p.line.setAttribute("y2", c.sy.y1);
+    p.band.setAttribute("x", c.sy.xStart); p.band.setAttribute("width", Math.max(0, c.x - c.sy.xStart));
+    p.band.setAttribute("y", c.sy.y0); p.band.setAttribute("height", c.sy.y1 - c.sy.y0);
+    p.line.style.display = p.band.style.display = "";
+  });
+  if (c && follow) {
+    const p = S.pages[c.sy.page], r = p.line.getBoundingClientRect(), bar = $("bar").offsetHeight;
+    const out = r.bottom > innerHeight - bar - 8 || r.top < 8 || r.left < 12 || r.right > innerWidth - 12;
+    const now = performance.now();
+    if ((out || follow === "force") && now - (S.lastScroll||0) > 700) {
+      S.lastScroll = now;
+      const room = innerHeight - bar;
+      // 세로: 연주 중인 단이 화면 위쪽 1/3쯤 오게, 가로: 빨간 선이 가운데 오게
+      const vw = $("viewer");
+      window.scrollTo({ top: window.scrollY + r.top - room*0.3, behavior: "smooth" });
+      vw.scrollTo({ left: vw.scrollLeft + (r.left - vw.getBoundingClientRect().left) - vw.clientWidth/2, behavior: "smooth" });
+    }
+  }
+}
+function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0"); }
+function updateTime(beat) {
+  const spb = 60 / +$("bpm").value;
+  $("time").textContent = fmtTime(beat*spb) + " / " + fmtTime(totalBeats()*spb);
 }
 
 function drawRoll(playPos) {
@@ -1022,7 +1140,15 @@ function startPlay() {
   });
   const endT = totalBeats()*spb;
   S.timers.push(setTimeout(stopPlay, (endT+0.6)*1000));
-  const tick = () => { if (!S.playing) return; drawRoll((ctx.currentTime - t0)/spb); requestAnimationFrame(tick); };
+  S.spb = spb; S.lastScroll = 0;
+  $("play").textContent = "⏸"; 
+  showCursor(0, "force");
+  const tick = () => {
+    if (!S.playing) return;
+    const beat = Math.max(0, (ctx.currentTime - t0)/spb);
+    drawRoll(beat); showCursor(beat, true); updateTime(beat);
+    requestAnimationFrame(tick);
+  };
   tick();
 }
 function stopPlay() {
@@ -1030,7 +1156,9 @@ function stopPlay() {
   S.timers.forEach(clearTimeout); S.timers = [];
   if (S.master) { try { S.master.disconnect(); } catch(e){} S.master = null; }
   S.notes.forEach(n => n.el && n.el.classList.remove("on"));
-  if (S.notes.length) drawRoll();
+  $("play").textContent = "▶";
+  showCursor(null);
+  if (S.notes.length) { drawRoll(); updateTime(0); }
 }
 
 // ───────────────── MIDI 파일 ─────────────────
@@ -1076,14 +1204,25 @@ async function download() {
 
 // ───────────────── UI ─────────────────
 $("analyze").onclick = analyze;
-$("play").onclick = startPlay;
+$("play").onclick = () => S.playing ? stopPlay() : startPlay();
 $("stop").onclick = stopPlay;
 $("dl").onclick = download;
-$("bpm").oninput = () => { $("bpmv").textContent = $("bpm").value; if (S.notes.length) { const s=totalBeats()*60/+$("bpm").value; $("stat").textContent = $("stat").textContent.replace(/약 \d+초/, `약 ${Math.round(s)}초`); } };
+$("bpm").oninput = () => { $("bpmv").textContent = $("bpm").value; if (S.notes.length) { const s=totalBeats()*60/+$("bpm").value; $("stat").textContent = $("stat").textContent.replace(/약 \d+초/, `약 ${Math.round(s)}초`); if (!S.playing) updateTime(0); } };
 $("tr").oninput = () => { $("trv").textContent = $("tr").value; drawOverlays(); drawRoll(); };
 $("clef").onchange = () => S.pages.length && analyze();
 $("key").onchange = () => S.pages.length && analyze();
 $("ts").onchange = () => S.pages.length && analyze();
+S.zoom = 1;
+function setZoom(z) {
+  S.zoom = Math.max(1, Math.min(4, z));
+  S.pages.forEach(p => p.svg.parentElement.style.width = (S.zoom*100) + "%");
+  $("zout").disabled = S.zoom <= 1; $("zin").disabled = S.zoom >= 4;
+}
+$("zin").onclick = () => setZoom(S.zoom + 0.5);
+$("zout").onclick = () => setZoom(S.zoom - 0.5);
+setZoom(1);
+// 폰에서는 설정을 접어 두고 악보를 크게 보여 준다. 설정이 필요할 때만 펼친다.
+if (matchMedia("(min-width: 700px)").matches) $("setcard").open = true;
 window.S = S; window.__loadFile = loadFile;
 </script>
 </body>

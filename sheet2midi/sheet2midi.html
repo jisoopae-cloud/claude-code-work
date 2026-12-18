@@ -36,6 +36,11 @@
   .pagewrap canvas { display:block; width:100%; height:auto; max-width:none; }
   .pagewrap svg { position:absolute; left:0; top:0; width:100%; height:100%; }
   .nh { cursor:pointer; }
+  .warn { fill:rgba(229,62,62,.10); stroke:#e53e3e; stroke-width:3; stroke-dasharray:10 6; pointer-events:none; }
+  svg.editing { cursor:crosshair; }
+  .editrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .editrow select{flex:1;margin:0}
+  #editbtn.on{background:#c53030}
   .nh circle { fill:rgba(43,108,176,.22); stroke:#2b6cb0; stroke-width:2; }
   .nh.off circle { fill:rgba(200,0,0,.08); stroke:#c53030; stroke-dasharray:4 3; }
   .nh.on circle { fill:rgba(47,133,90,.75); stroke:#22663f; stroke-width:4; }
@@ -94,6 +99,8 @@
     <canvas id="roll" width="1000" height="84"></canvas>
     <div id="stat"></div>
     <div id="parts"></div>
+    <div class="editrow"><button id="editbtn">✏️ 빠진 음표 추가</button><select id="addlen"><option value="0.25">16분음표</option><option value="0.5">8분음표</option><option value="1" selected>4분음표</option><option value="2">2분음표</option><option value="4">온음표</option></select></div>
+    <div class="hint" id="edithint" style="display:none;margin-top:6px">켜 둔 채로 악보의 오선 위 빈 곳을 누르면 그 높이·위치에 음표가 추가됩니다. 이미 있는 음표를 누르면 빼거나 다시 켭니다. 붉은 점선 칸은 박자가 안 맞는(음표가 빠졌을 수 있는) 마디입니다.</div>
   </div>
 
   <div id="viewer"><div id="pages"></div></div>
@@ -894,7 +901,7 @@ async function analyze() {
   const clefOpt = $("clef").value, keyOpt = $("key").value, tsOpt = $("ts").value;
   const all = [], rests = [];
   let stavesTotal = 0, sysStart = 0;
-  const systems = []; const lastClef = {};
+  const systems = []; const lastClef = {}; S.warns = [];
   const info = { clefs:new Set(), keys:new Set(), ties:0, triplets:0, restsN:0 };
   for (let pi=0; pi<S.pages.length; pi++) {
     const pg = S.pages[pi];
@@ -979,6 +986,24 @@ async function analyze() {
           if (hasWhole) mLen[k] = tsBeats || common;
         }
       }
+      // 박자가 안 맞는 칸(음표가 빠졌을 가능성) 찾기
+      {
+        const bl = bars.filter(bx => bx > startX + d0*0.5);
+        perStaff.forEach((ps, si) => {
+          const stf = staves[sysIdx[si]];
+          for (let k=0;k<nMeas;k++) {
+            if (sid === 0 && k === 0 && nMeas > 1) continue;      // 못갖춘마디일 수 있다
+            const need = mLen[k]; if (!need) continue;
+            if (ps.measures[k].some(e => e.type==="rest" && e.rest.whole)) continue;
+            const have = content[k][si];
+            if (have < need - 0.05 || (tsBeats && have > need + 0.05)) {
+              S.warns.push({ page:pi, x0: k===0 ? startX : bl[k-1], x1: k<bl.length ? bl[k] : systems[sid].xEnd,
+                             y0: stf.lines[0] - stf.d*1.5, y1: stf.lines[4] + stf.d*1.5, have, need });
+            }
+          }
+        });
+        systems[sid].staves = perStaff.map((ps, si) => { const stf = staves[sysIdx[si]]; return { y0:stf.lines[0], y4:stf.lines[4], d:stf.d, clef:ps.clef, key:ps.key, track:si }; });
+      }
       // 시작 시각 배치
       const mStart = []; let acc = sysStart; for (let k=0;k<nMeas;k++) { mStart.push(acc); acc += mLen[k]; }
       perStaff.forEach((ps, si) => {
@@ -1050,6 +1075,7 @@ async function analyze() {
   $("stat").textContent = `오선 ${stavesTotal}단 · 음표 ${S.notes.length}개 · 쉼표 ${rests.length}개 · 약 ${Math.round(secs)}초\n` +
     `음자리표 ${[...info.clefs].map(c=>clefNames[c]||c).join("/")} · 조표 ${[...info.keys].map(k=>k===0?"없음":k>0?"♯"+k:"♭"+(-k)).join("/")}` +
     (info.ties ? ` · 붙임줄 ${info.ties}` : "") + (info.triplets ? ` · 셋잇단 ${info.triplets}` : "") + (S.skewed && S.skewed.length ? ` · 기울기 보정 ${S.skewed.join("°, ")}°` : "");
+  if (S.warns.length) $("stat").textContent += `\n⚠ ${S.warns.length}곳(붉은 점선 칸)은 박자가 안 맞아 음표가 빠졌을 수 있어요. '✏️ 빠진 음표 추가'로 채울 수 있습니다.`;
   status(S.notes.length ? "분석 완료. ▶ 연주를 눌러 보세요." : "음표를 찾지 못했습니다. 설정을 바꿔 다시 분석해 보세요.");
   if (S.notes.length && !S.scrolled) { S.scrolled = true; setTimeout(() => $("viewer").scrollIntoView({ behavior:"smooth", block:"start" }), 100); }
   $("play").disabled = !S.notes.length; $("dl").disabled = !S.notes.length; $("stop").disabled = !S.notes.length;
@@ -1075,6 +1101,12 @@ function drawOverlays() {
     n.el = g;
     if (n.tied) g.setAttribute("class", g.getAttribute("class") + " tiedn");
     svg.appendChild(g);
+  });
+  (S.warns||[]).forEach(w => {
+    const svg = S.pages[w.page].svg;
+    const rc = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    rc.setAttribute("x", w.x0); rc.setAttribute("y", w.y0); rc.setAttribute("width", Math.max(1,w.x1-w.x0)); rc.setAttribute("height", w.y1-w.y0);
+    rc.setAttribute("class","warn"); svg.insertBefore(rc, svg.firstChild);
   });
   (S.rests||[]).forEach(r => {
     const svg = S.pages[r.page].svg;
@@ -1344,6 +1376,38 @@ async function download() {
 }
 
 // ───────────────── UI ─────────────────
+$("editbtn").onclick = () => {
+  S.edit = !S.edit; $("editbtn").classList.toggle("on", S.edit);
+  $("editbtn").textContent = S.edit ? "✏️ 추가 모드 켜짐 (누르면 끔)" : "✏️ 빠진 음표 추가";
+  $("edithint").style.display = S.edit ? "" : "none";
+  S.pages.forEach(p => p.svg.classList.toggle("editing", S.edit));
+};
+$("pages").addEventListener("click", e => {
+  if (!S.edit || e.target.closest(".nh")) return;
+  const pi = S.pages.findIndex(p => p.svg.contains(e.target) || p.svg === e.target || p.svg.parentElement.contains(e.target));
+  if (pi < 0) return;
+  const svg = S.pages[pi].svg, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null;
+  for (const sy of S.systems) if (sy.page === pi && sy.staves) for (const st of sy.staves) {
+    const dist = Math.abs(q.y - (st.y0+st.y4)/2);
+    if (dist < st.d*4.5 && (!best || dist < best.dist)) best = { sy, st, dist };
+  }
+  if (!best) return;
+  const { sy, st } = best;
+  const pos = Math.max(-6, Math.min(16, Math.round((st.y4 - q.y) / (st.d/2))));
+  const idx = CLEF_BASE[st.clef] + pos, step = ((idx%7)+7)%7;
+  let alter = 0;
+  if (st.key > 0 && SHARP_ORDER.slice(0,st.key).includes(step)) alter = 1;
+  if (st.key < 0 && FLAT_ORDER.slice(0,-st.key).includes(step)) alter = -1;
+  // x → 시각 (줄의 대응표를 거꾸로)
+  const pts = sy.pts; let t = pts[0].t;
+  if (q.x >= pts[pts.length-1].x) t = pts[pts.length-1].t;
+  else for (let i=0;i+1<pts.length;i++) if (q.x >= pts[i].x && q.x <= pts[i+1].x) { const f = (q.x-pts[i].x)/Math.max(1,pts[i+1].x-pts[i].x); t = pts[i].t + f*(pts[i+1].t-pts[i].t); break; }
+  t = Math.round(t*4)/4;
+  const note = { sys:S.systems.indexOf(sy), midi: midiOf(idx, alter), start:t, beats:+$("addlen").value, track:st.track, clef:st.clef, page:pi, px:q.x, py:st.y4 - pos*st.d/2, r:st.d*0.75, on:true, pos, added:true };
+  S.notes.push(note); drawOverlays(); buildParts(); drawRoll(); updateTime(0);
+});
 $("analyze").onclick = analyze;
 $("play").onclick = () => S.playing ? stopPlay() : startPlay();
 $("stop").onclick = stopPlay;

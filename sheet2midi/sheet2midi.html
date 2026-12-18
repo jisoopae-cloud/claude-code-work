@@ -416,8 +416,10 @@ function analyzeStaff(img, st, yTop, yBot, opts) {
     const hw=maxx-minx+1, hh=maxy-miny+1;
     // 세로로 긴 구멍(온음표)은 옆에 줄기가 없을 때만 인정. 꼬리·줄기 사이 구멍은 한쪽 벽이 긴 줄기다.
     const vr = (x, y) => { if (x<0||x>=RW||!R0[y*RW+x]) return 0; let a=y,e=y; while(a>0&&R0[(a-1)*RW+x]) a--; while(e<RH-1&&R0[(e+1)*RW+x]) e++; return e-a+1; };
-    let sideRun = 0;
-    for (const x of [minx-1, maxx+1]) for (let y=miny; y<=maxy; y++) sideRun = Math.max(sideRun, vr(x,y));
+    let sideRun = 0, sideL = 0, sideR = 0;
+    for (let y=miny; y<=maxy; y++) { sideL = Math.max(sideL, vr(minx-1,y)); sideR = Math.max(sideR, vr(maxx+1,y)); }
+    sideRun = Math.max(sideL, sideR);
+    if (sideL >= d*2 && sideR >= d*2) continue;   // 마디선과 줄기 사이처럼 양쪽이 긴 세로선이면 음표머리 구멍이 아니다
     const flat = hw >= hh*1.1;
     if (hw <= d*1.0 && hh <= d*0.9 && comp.length >= 4 && (flat || sideRun < d*2)) {
       for (const i of comp) { filled[i]=1; holeMark[i]=1; }
@@ -444,14 +446,24 @@ function analyzeStaff(img, st, yTop, yBot, opts) {
         const j=ny*RW+nx; if (open[j] && lab[j]<0) { lab[j]=heads.length; comp.push(j); }
       }
     }
-    const bw=maxx-minx+1, bh=maxy-miny+1;
-    const fill = comp.length/(bw*bh);
     let hole = 0; for (const i of comp) hole += holeMark[i];
-    heads.push({ minx,maxx,miny,maxy,bw,bh,area:comp.length,fill,hole });
+    let cmp = comp;
+    if (hole > 0) {
+      // 꼬리·줄기·보 사이의 닫힌 틈이 머리에 붙어 덩어리가 커졌는지 확인: 구멍을 뺀 덩어리가 훨씬 작으면 그 틈은 머리 구멍이 아니다
+      const nh = comp.filter(i => !holeMark[i]);
+      let a1=1e9,a2=-1,b1=1e9,b2=-1;
+      for (const i of nh) { const x=i%RW, y=(i/RW)|0; if(x<a1)a1=x; if(x>a2)a2=x; if(y<b1)b1=y; if(y>b2)b2=y; }
+      if (nh.length && ((b2-b1+1) < (maxy-miny+1) - d*0.25 || (a2-a1+1) < (maxx-minx+1) - d*0.25)) { cmp = nh; minx=a1; maxx=a2; miny=b1; maxy=b2; hole = 0; }
+    }
+    const bw=maxx-minx+1, bh=maxy-miny+1;
+    const fill = cmp.length/(bw*bh);
+    const rows = new Int32Array(bh); for (const i of cmp) rows[((i/RW)|0)-miny]++;
+    heads.push({ minx,maxx,miny,maxy,bw,bh,area:cmp.length,fill,hole,rows });
   }
   // 5) 필터 + 분할
   const out = [];
   const skipPx = opts.skip * d;
+  if (window.__dbg) window.__dbgHeads = heads.map(h=>({x:Math.round(x0+h.minx),y:Math.round(ry0+h.miny),bw:+(h.bw/d).toFixed(2),bh:+(h.bh/d).toFixed(2),fill:+h.fill.toFixed(2),hole:+(h.hole/d/d).toFixed(2),rows:Array.from(h.rows).join(",")})).concat(window.__dbgHeads||[]);
   for (const hd of heads) {
     if (hd.bw < d*0.78 || hd.bw > d*2.6) continue;
     if (hd.bh < d*0.78 || hd.bh > d*4.2) continue;
@@ -463,8 +475,16 @@ function analyzeStaff(img, st, yTop, yBot, opts) {
     if (hd.bw > d*1.7 && hd.bh < d*1.5) continue;   // 굵은 보(beam) 조각
     if (hasHole && (hd.bw < d*0.95 || hd.hole/ny > d*d*0.6)) continue;
     for (let q=0;q<ny;q++) {
-      const cy = hd.miny + hd.bh*(q+0.5)/ny;
-      out.push({ cx:(hd.minx+hd.maxx)/2, cy, x0:hd.minx, x1:hd.maxx, y0:cy-d*0.5, y1:cy+d*0.5, hollow: hasHole, holeN: hd.hole });
+      let cy = hd.miny + hd.bh*(q+0.5)/ny;
+      if (ny === 1 && hd.bh > d*1.15) {   // 꼬리·줄기 조각이 붙어 머리 중심이 치우치는 것을 막는다: 폭이 넓은 행들만으로 중심을 구한다
+        const mx = Math.max(...hd.rows); let bs=-1, bl=0, cs=-1, cl=0;
+        for (let r=0;r<=hd.rows.length;r++) {
+          if (r<hd.rows.length && hd.rows[r] >= mx*0.6) { if (cs<0) cs=r; cl++; }
+          else { if (cl>bl) { bl=cl; bs=cs; } cs=-1; cl=0; }
+        }
+        if (bs>=0 && bl >= d*0.5) cy = hd.miny + bs + bl/2;
+      }
+      out.push({ by0:hd.miny, by1:hd.maxy, cx:(hd.minx+hd.maxx)/2, cy, x0:hd.minx, x1:hd.maxx, y0:cy-d*0.5, y1:cy+d*0.5, hollow: hasHole, holeN: hd.hole });
     }
   }
   // 6) 줄기·꼬리·점 분석
@@ -488,6 +508,8 @@ function analyzeStaff(img, st, yTop, yBot, opts) {
     if (best && best.len >= d*2.0) {
       const up = (n.cy - best.a) > (best.e - n.cy);
       n.stem = true; n.up = up; n.stemX = best.x; n.tipY = up ? best.a : best.e;
+      // 덩어리가 머리보다 크면(꼬리 안쪽 틈 등) 줄기 반대쪽 끝에서 머리 한 칸 높이만큼만 머리로 본다
+      if (n.by1 - n.by0 + 1 > d*1.2 && n.by1 - n.by0 + 1 < d*1.75) n.cy = up ? n.by1 - d*0.5 : n.by0 + d*0.5;
       // 보/꼬리 개수
       let maxRuns = 0;
       for (const off of [d*0.35, d*0.6, d*0.9, -d*0.35, -d*0.6, -d*0.9]) {
@@ -505,7 +527,7 @@ function analyzeStaff(img, st, yTop, yBot, opts) {
     }
     // 점음표: 머리 오른쪽에 떨어져 있는 작은 덩어리 (크기 0.2~0.6칸, 꽉 찬 모양)
     {
-      const xa = Math.max(0, Math.round(n.x1 + d*0.3)), xb = Math.min(RW-1, Math.round(n.x1 + d*1.1));
+      const xa = Math.max(0, Math.round(n.x1 + d*0.3)), xb = Math.min(RW-1, Math.round(n.x1 + d*(n.stem && n.beams ? 1.8 : 1.1)));
       const ya = Math.max(0, Math.round(n.cy - d*0.75)), yb = Math.min(RH-1, Math.round(n.cy + d*0.4));
       const lim = d*0.7, seenD = new Set();
       scan: for (let y=ya; y<=yb; y++) for (let x=xa; x<=xb; x++) {
@@ -715,6 +737,10 @@ function detectClef(ctx) {
   if (top < -1.5 && bot > 1.0) return "treble";
   if (bar) return top < -0.6 ? "tenor" : "alto";
   if (top > -0.6 && bot < 0.3) return "bass";
+  // 오선 위·아래의 숫자(마디 번호)·쉼표 등이 섞였을 때: 오선 근처만 다시 본다
+  let mn=1e9, mx=-1;
+  for (let x=xa;x<=Math.min(xb, Math.round(d*2.6));x++) for (let y=Math.round(lines[0]-d*1.0);y<=Math.round(lines[4]+d*1.0);y++) if (A[y*RW+x]) { if(y<mn)mn=y; if(y>mx)mx=y; }
+  if (mx > 0 && (mn-lines[0])/d > -0.9 && (mx-lines[4])/d < 0.9 && (mx-mn) < d*4.6) return "bass";
   return null;
 }
 const CLEF_BASE = { treble: 4*7+2, bass: 2*7+4, alto: 3*7+3, tenor: 3*7+1 };   // 맨 아래 줄의 온음계 번호 (C0=0)
@@ -766,6 +792,7 @@ function readStaff(img, st, yTop, yBot) {
     if (c.minx < d*1.6) continue;                       // 음자리표 조각
     if (c.h < 1.0 && c.w < 0.7) { if (c.minx - prefixEnd < d*1.0) prefixEnd = Math.max(prefixEnd, c.maxx); continue; }   // 낮은음자리표의 점 등
     if (c.kind === "timesig" || c.kind === "tsdigit") { prefixEnd = Math.max(prefixEnd, c.maxx); continue; }
+    if (/^rest/.test(c.kind)) break;                    // 머리말 바로 뒤의 쉼표는 머리말이 아니다
     if (c.kind === "bar" || strong(c) || c.h < 1.9) { if (c.maxx <= prefixEnd) continue; break; }
     prefixEnd = Math.max(prefixEnd, c.maxx);
   }
@@ -867,7 +894,7 @@ async function analyze() {
   const clefOpt = $("clef").value, keyOpt = $("key").value, tsOpt = $("ts").value;
   const all = [], rests = [];
   let stavesTotal = 0, sysStart = 0;
-  const systems = [];
+  const systems = []; const lastClef = {};
   const info = { clefs:new Set(), keys:new Set(), ties:0, triplets:0, restsN:0 };
   for (let pi=0; pi<S.pages.length; pi++) {
     const pg = S.pages[pi];
@@ -895,9 +922,9 @@ async function analyze() {
       const measOf = x => bars.filter(bx => bx < x - d0*0.3 && bx > startX + d0*0.5).length;
       // 오선별 이벤트(음표 묶음/쉼표)를 마디별로 모은다
       const perStaff = members.map((m, mi) => {
-        const clef = clefOpt === "auto" ? (m.clef || "treble")
+        const clef = clefOpt === "auto" ? (m.clef || lastClef[mi] || "treble")
                    : clefOpt === "grand" ? (mi % 2 === 0 ? "treble" : "bass") : clefOpt;
-        info.clefs.add(clef);
+        info.clefs.add(clef); lastClef[mi] = clef;
         const key = keyOpt === "auto" ? m.keySig : +keyOpt;
         info.keys.add(key);
         const groups = groupHeads(m.heads, m.d);

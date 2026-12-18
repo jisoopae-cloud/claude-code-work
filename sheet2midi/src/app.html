@@ -56,6 +56,9 @@
   #bar .btns { display:flex; gap:6px; }
   #time { font-size:12px; color:#cbd5e0; text-align:center; min-width:64px; }
   @media (min-width: 700px) { #bar button { font-size:15px; } }
+.partrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.partrow select{flex:1;margin:0}
+.pdot{width:10px;height:10px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -90,6 +93,7 @@
   <div class="card">
     <canvas id="roll" width="1000" height="84"></canvas>
     <div id="stat"></div>
+    <div id="parts"></div>
   </div>
 
   <div id="viewer"><div id="pages"></div></div>
@@ -152,7 +156,7 @@ async function loadFile(file) {
   status("PDF 읽는 중…");
   const buf = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  S.pdf = pdf; S.pages = []; S.notes = []; S.skewed = []; S.autoZoom = true; S.scrolled = false; S.fileName = file.name.replace(/\.pdf$/i,"");
+  S.pdf = pdf; S.pages = []; S.notes = []; S.skewed = []; S.instSet = {}; S.autoZoom = true; S.scrolled = false; S.fileName = file.name.replace(/\.pdf$/i,"");
   $("pages").innerHTML = "";
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
@@ -934,7 +938,7 @@ async function analyze() {
               if (ps.key < 0 && FLAT_ORDER.slice(0,-ps.key).includes(step)) alter = -1;
               if (n.acc) state.set(idx, n.acc === "sharp" ? 1 : n.acc === "flat" ? -1 : 0);
               if (state.has(idx)) alter = state.get(idx);
-              const note = { sys:sid, midi: midiOf(idx, alter), start: t, beats, track, page: pi, px: n.px, py: n.py, r: ps.m.d*0.75, on: true, pos: n.pos, srcHead: n };
+              const note = { sys:sid, midi: midiOf(idx, alter), start: t, beats, track, clef: ps.clef, page: pi, px: n.px, py: n.py, r: ps.m.d*0.75, on: true, pos: n.pos, srcHead: n };
               n.note = note;
               if (tiedPrev) {
                 const src = ev.tiedFrom.find(tf => tf.from.pos === n.pos);
@@ -969,6 +973,7 @@ async function analyze() {
   S.stavesTotal = stavesTotal;
   S.info = info;
   drawOverlays();
+  buildParts();
   drawRoll();
   updateTime(0);
   const secs = totalBeats() * 60 / +$("bpm").value;
@@ -1109,7 +1114,72 @@ function drawRoll(playPos) {
 // ───────────────── 재생 ─────────────────
 function ensureCtx(){ if(!S.ctx) S.ctx = new (window.AudioContext||window.webkitAudioContext)(); if (S.ctx.state==="suspended") S.ctx.resume(); return S.ctx; }
 
-function voice(ctx, midi, t, dur) {
+const INST = {
+  violin:{ n:"바이올린 🎻", prog:40 }, viola:{ n:"비올라", prog:41 }, cello:{ n:"첼로", prog:42 },
+  bass:{ n:"콘트라베이스", prog:43 }, piano:{ n:"피아노 🎹", prog:0 }, flute:{ n:"플루트", prog:73 }
+};
+function autoInst(track) {
+  const ns = S.notes.filter(n => n.track === track);
+  if (!ns.length) return "piano";
+  const cnt = {}; ns.forEach(n => cnt[n.clef] = (cnt[n.clef]||0)+1);
+  const clef = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const avg = ns.reduce((a,n)=>a+n.midi,0)/ns.length;
+  if ($("clef").value === "grand") return "piano";
+  if (clef === "bass") return avg < 40 ? "bass" : "cello";
+  if (clef === "alto" || clef === "tenor") return avg > 57 ? "viola" : "cello";
+  return avg < 58 ? "viola" : "violin";
+}
+const instOf = track => (S.instSet && S.instSet[track]) || autoInst(track);
+function buildParts() {
+  const el = $("parts"), tracks = [...new Set(S.notes.map(n=>n.track))].sort((a,b)=>a-b);
+  el.innerHTML = "";
+  tracks.forEach(t => {
+    const row = document.createElement("label"); row.className = "partrow";
+    row.innerHTML = `<span class="pdot" style="background:${t?"#dd6b20":"#2b6cb0"}"></span><span>${t+1}번째 오선</span>`;
+    const sel = document.createElement("select");
+    sel.innerHTML = Object.keys(INST).map(k=>`<option value="${k}">${INST[k].n}</option>`).join("");
+    sel.value = instOf(t);
+    sel.onchange = () => { S.instSet[t] = sel.value; if (S.playing) { startPlay(); } };
+    row.appendChild(sel); el.appendChild(row);
+  });
+}
+
+function voice(ctx, midi, t, dur, inst) {
+  if (inst === "violin" || inst === "viola" || inst === "cello" || inst === "bass") return bowed(ctx, midi, t, dur, inst);
+  if (inst === "flute") return flute(ctx, midi, t, dur);
+  return piano(ctx, midi, t, dur);
+}
+function bowed(ctx, midi, t, dur, inst) {
+  const f = 440 * Math.pow(2, (midi-69)/12);
+  const P = { violin:[6,.07,5.8,.006], viola:[5,.08,5.4,.006], cello:[4,.11,5,.007], bass:[3,.14,4.6,.008] }[inst];
+  const end = t + Math.max(0.15, dur), g = ctx.createGain();
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 1.2;
+  lp.frequency.value = Math.min(7000, f*P[0]);
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+  o.type = "sawtooth"; o2.type = "sawtooth"; o.frequency.value = f; o2.frequency.value = f; o2.detune.value = 7; 
+  const lfo = ctx.createOscillator(), lg = ctx.createGain();
+  lfo.frequency.value = P[2]; lg.gain.value = f*P[3];
+  lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+  const sg = ctx.createGain(); sg.gain.value = 0.5;
+  o.connect(sg); o2.connect(sg); sg.connect(lp); lp.connect(g); g.connect(S.master);
+  const a = Math.min(P[1], dur*0.4);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.45, t+a);
+  g.gain.setValueAtTime(0.4, Math.max(t+a, end-0.05));
+  g.gain.exponentialRampToValueAtTime(0.0001, end+0.12);
+  lfo.start(t); o.start(t); o2.start(t); lfo.stop(end+0.2); o.stop(end+0.2); o2.stop(end+0.2);
+}
+function flute(ctx, midi, t, dur) {
+  const f = 440 * Math.pow(2, (midi-69)/12), end = t + Math.max(0.15, dur), g = ctx.createGain();
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o.type = "sine"; o2.type = "triangle"; o.frequency.value = f; o2.frequency.value = f*2; g2.gain.value = 0.12;
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5; lg.gain.value = f*0.004; lfo.connect(lg); lg.connect(o.frequency);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(S.master);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t+Math.min(0.06,dur*0.4));
+  g.gain.setValueAtTime(0.45, Math.max(t+0.06, end-0.05)); g.gain.exponentialRampToValueAtTime(0.0001, end+0.1);
+  lfo.start(t); o.start(t); o2.start(t); lfo.stop(end+0.2); o.stop(end+0.2); o2.stop(end+0.2);
+}
+function piano(ctx, midi, t, dur) {
   const f = 440 * Math.pow(2, (midi-69)/12);
   const g = ctx.createGain();
   const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
@@ -1134,7 +1204,7 @@ function startPlay() {
   S.notes.forEach(n => {
     if (!n.on || n.tied) return;
     const t = t0 + n.start*spb, d = n.beats*spb*0.95;
-    voice(ctx, n.midi+tr, t, d);
+    voice(ctx, n.midi+tr, t, d, instOf(n.track));
     S.timers.push(setTimeout(()=>{ n.el && n.el.classList.add("on"); }, Math.max(0,(t-ctx.currentTime)*1000)));
     S.timers.push(setTimeout(()=>{ n.el && n.el.classList.remove("on"); }, Math.max(0,(t+d-ctx.currentTime)*1000)));
   });
@@ -1178,9 +1248,11 @@ function buildMidi() {
       ev.push({ t:Math.round((n.start+n.beats*0.95)*PPQ), on:0, m });
     });
     ev.sort((a,b)=> a.t-b.t || a.on-b.on);
-    const bytes = [0,0xff,0x03,5,...Array.from("Part"+(ti+1)).slice(0,5).map(c=>c.charCodeAt(0)), 0,0xc0+ti,0];
+    const ch = Math.min(15, ti >= 9 ? ti+1 : ti), ik = instOf(ti);
+    const nm = Array.from(ik.charAt(0).toUpperCase()+ik.slice(1)+" "+(ti+1)).map(c=>c.charCodeAt(0));
+    const bytes = [0,0xff,0x03,nm.length,...nm, 0,0xc0|ch,INST[ik].prog];
     let last = 0;
-    for (const e of ev) { bytes.push(...vlq(e.t-last), (e.on?0x90:0x80)|0, e.m, e.on?80:0); last = e.t; }
+    for (const e of ev) { bytes.push(...vlq(e.t-last), (e.on?0x90:0x80)|ch, e.m, e.on?80:0); last = e.t; }
     bytes.push(0,0xff,0x2f,0);
     tracks.push(bytes);
   }

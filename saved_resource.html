@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<!-- saved from url=(0092)https://61a7cc68-8560-4c2d-afaa-44299b9278d4.frame.claudeusercontent.com/_f/1797600635-2356/ -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style data-merge-styles="true"></style><!-- frame-runtime --><script>window.__FRAME_PREAMBLE={"v":1,"cred":"cookie","capabilities":{"artifact":"artifact.D1MT6Fv1.js","assets":"assets.DBSxTFQL.js","call":"call.CiVTb9NZ.js","comments":"comments.D6NJzRfq.js","db":"db.BznODvS1.js","desktop":"desktop.Cg-NfxDY.js","dictation":"dictation.fqXCAGe_.js","downloads":"downloads.D9AWD1BK.js","embed":"embed.Dw8sPl6p.js","endpoints":"endpoints.DXAvmd6F.js","files":"files.DzxVbF3R.js","mcp":"mcp.D4P8_Ibt.js","network":"network.DjhW5keT.js","paste":"paste.Dvyv_U40.js","permissions":"permissions.DoY0u_jr.js","push":"push.B5N7EOpW.js","reads":"reads.D960A97N.js","room":"room.SxRBDSGb.js","sample":"sample.Dw1uqtWb.js","self":"artifact.D1MT6Fv1.js","server":"server.C8_Z-B4g.js","session":"session.DqL9iTA9.js","trace":"trace.BBYyWu4y.js","tts":"tts.D3MNcfv6.js","ui":"ui.DcUpD514.js","user":"user.DXQ9h24B.js"},"transforms":"_transforms.CPkfuboV.js","comments":"_comments.pXYoYOni.js","translate":"_translate.BZJn0JxG.js"}                                                                                           </script><script>(function(){"use strict";var e=["ok","empty","snapshot_error","snapshot_timeout","unclonable","oversize","unavailable","restore_error","withheld"],t=["TypeError","RangeError","ReferenceError","SyntaxError","DataCloneError","QuotaExceededError","AbortError","TimeoutError","SecurityError","Error","other"];function n(e){return typeof e=="string"&&t.includes(e)?e:"other"}var r=Object.freeze({until:null,now:!1}),i="__claude_hot",a="__claude_hot_in",o=/^__claude_hot(?:_in)?(?::|$)/,s=/^[0-9a-z]{1,32}$/,c=e=>e===void 0?i:"__claude_hot:"+e,l=e=>e===void 0?a:"__claude_hot_in:"+e;function u(e,t){let n=[];for(let r=0;r<e.length;r++){let i=e.key(r);i!==null&&i!==t&&o.test(i)&&n.push(i)}for(let t of n)e.removeItem(t)}function d(e){let t=null;try{t=v(JSON.parse(e)?.hot)}catch{return null}return t===null||typeof t.k!="string"||!s.test(t.k)?null:y(t.g)?{k:t.k,g:t.g}:{k:t.k}}var f=5e3,p=/^[a-z0-9._:-]{1,64}$/,m=["none","hot-restart","hard-reload"],h=["asset","doc","added","removed"],g=1500,_=/^[0-9a-f]{64}$/;function v(e){return typeof e=="object"&&e?e:null}function y(e){return typeof e=="number"&&Number.isInteger(e)&&e>=0&&e<2**31}function b(e){return e===void 0||typeof e=="number"&&Number.isFinite(e)}function x(e){return e===void 0||typeof e=="string"&&p.test(e)}function S(e){let t=v(e);return t!==null&&(t.until===null||typeof t.until=="number"&&Number.isFinite(t.until))&&typeof t.now=="boolean"}function C(t){let n=v(t);return n!==null&&typeof n.ver=="string"&&n.ver.length<=128&&b(n.seq)&&typeof n.handoff=="string"&&e.includes(n.handoff)&&x(n.note)}function w(e){let t=v(e);return t!==null&&y(t.gen)&&(t.phase==="final"||t.phase==="pending")&&(t.from===null||C(t.from))}function T(e){let t=v(e);return t!==null&&t.kv===1&&y(t.gen)&&C(t.from)&&Object.hasOwn(t,"data")}function E(e){let t=v(e);return t!==null&&t.__frame_hot_snapshot===!0&&y(t.gen)&&typeof t.timeoutMs=="number"&&t.timeoutMs>=0&&t.timeoutMs<=6e4&&(t.handoff===void 0||typeof t.handoff=="boolean")&&(t.deadline===void 0||S(t.deadline))&&b(t.seq)&&(t.note===void 0||typeof t.note=="string")&&(t.key===void 0||typeof t.key=="string")}function ee(e){let t=v(e);return t!==null&&t.__frame_hot_start===!0&&y(t.gen)&&C(t.from)}function D(e){let t=v(e);return t!==null&&typeof t.ver=="string"&&t.ver.length<=128&&Number.isFinite(t.seq)}function O(e){if(e==null||typeof e=="string")return!0;let t=v(e);return t!==null&&typeof t.doc=="string"&&typeof t.profile=="string"}function k(e){let t=v(e);return t!==null&&typeof t.path=="string"&&h.includes(t.kind)&&O(t.from)&&O(t.to)}function A(e){return e===null?null:Object.freeze(e.filter(k))}function te(e){let t=v(e);return t!==null&&t.__frame_hot_update===!0&&Number.isFinite(t.id)&&D(t.from)&&D(t.to)&&(t.changed===null||Array.isArray(t.changed))&&m.includes(t.required)&&S(t.deadline)&&typeof t.verdictTimeoutMs=="number"&&t.verdictTimeoutMs>=0&&t.verdictTimeoutMs<=6e4&&(t.preflight===void 0||typeof t.preflight=="string"&&_.test(t.preflight))}function ne(e){let t=v(e);return t!==null&&t.__frame_hot_readdress===!0&&D(t.from)&&D(t.to)}function j(e){return e==="cookie"||e==="query"||e==="ticket"?e:void 0}function M(e){return typeof e=="number"&&Number.isSafeInteger(e)&&e>0?e:void 0}function re(e,t){try{let n=e("navigation")[0],r=[n.responseStart,n.redirectEnd-n.redirectStart,n.domContentLoadedEventStart,t(),n.connectEnd-n.domainLookupStart,n.requestStart>0?n.responseStart-n.requestStart:-1,n.decodedBodySize>0?n.responseEnd-n.responseStart:-1,n.domContentLoadedEventStart-n.responseEnd];for(let e=0;e<r.length;e++)if(r[e]>=0&&r[e]<=3e5)r[e]=r[e]|0;else{if(e<4)return;r.length=e<6?4:e}return r}catch{return}}var N=["light","dark","system"];function ie(e){return v(v(e)?.__frame_init)!==null}function ae(e){return v(e)?.__frame_size_poke===!0}function oe(e){return typeof v(v(e)?.__frame_host_visible)?.visible=="boolean"}function P(e){let t=v(v(e)?.__frame_theme);if(t===null)return!1;let n=t.theme;return typeof n=="string"&&N.includes(n)}function se(e){return v(v(e)?.__frame_font)!==null}function ce(e){try{let t=JSON.parse(e)?.tab;return typeof t=="string"&&s.test(t)?t:void 0}catch{return}}function F(e){return typeof e=="string"&&e.length>=1&&e.length<=128}function I(e){return v(e)!==null&&!Array.isArray(e)}function le(e){let t=v(e);return t!==null&&t.__frame_cap_grant===!0&&typeof t.cap=="string"&&F(t.ver)&&(t.grant===void 0||I(t.grant))&&(t.budgets===void 0||I(t.budgets)&&Object.values(t.budgets).every(Number.isFinite))&&(t.brokerGen===void 0||y(t.brokerGen))}function ue(e){let t=v(e);return t!==null&&t.__frame_cap_rewired===!0&&(t.caps===void 0||Array.isArray(t.caps)&&t.caps.every(e=>typeof e=="string"))&&(t.brokerGen===void 0||y(t.brokerGen))}function de(e){try{return Object(JSON.parse(e))}catch{return{}}}var L="light-dark(";function R(e,t){let n=e;for(let e=n.lastIndexOf(L);e>=0;e=e>0?n.lastIndexOf(L,e-1):-1){let r=e+11,i=0,a=-1,o=r;for(;o<n.length&&(i>0||n[o]!==")");o++)n[o]==="("?i++:n[o]===")"?i--:n[o]===","&&i===0&&(a=o);if(a>=0&&o<n.length){let i=t?n.slice(a+1,o):n.slice(r,a);n=n.slice(0,e)+i.trim()+n.slice(o+1)}}return n}function z(e,t){let n=getComputedStyle(e).getPropertyValue("color-scheme");return n==="normal"&&(n=document.querySelector('meta[name="color-scheme"]')?.getAttribute("content")??""),n.includes("dark")&&(t.matches||!n.includes("light"))}function B(){try{let e=matchMedia("(prefers-color-scheme: dark)"),t=(t,n)=>{try{if(typeof t=="string"&&t.includes("light-dark(")){let r=n?.canvas;return R(t,z(r?.isConnected?r:document.documentElement,e))}}catch{}return t},n=CanvasGradient.prototype,{addColorStop:r}=n;n.addColorStop=function(...e){r.apply(this,e.map(e=>t(e)))};for(let e of[CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D])for(let n of["fillStyle","strokeStyle","shadowColor"]){let r=Object.getOwnPropertyDescriptor(e.prototype,n);Object.defineProperty(e.prototype,n,{set(e){r.set.call(this,t(e,this))}})}}catch{}}var V=/^[\w.-]+\.js$/;function fe(e,t,n){return n?"inert":typeof t=="string"&&V.test(t)?e?[t]:"inert":e?"inert":"framed"}var pe=Object.freeze({[Symbol("claude.hot.restart")]:!0});function H(e,t){let n;try{n=e??sessionStorage}catch{return null}let r=c(t?.k),i=l(t?.k),a=null;try{a=n.getItem(r)}catch{}try{n.removeItem(r)}catch{}try{u(n,i)}catch{}let o=null;if(a!==null&&(t===null||t.g!==void 0))try{let e=JSON.parse(a);T(e)&&(t===null||e.gen===t.g)&&(o=e)}catch{}if(o===null)try{n.removeItem(i)}catch{}return o}function me(){let e=/^\/_f\/([^/]{1,128})\//.exec(location.pathname);return e?e[1]:""}var U=/^[^/\\?#]{1,128}$/,he=1e3,ge=e=>U.test(e)&&e!=="."&&e!=="..";function _e(e,t,n){let r=new URL(e),i="/_f/"+t+"/";if(!t||!r.pathname.startsWith(i)||!ge(n))return null;let a=r.search.slice(1).split("&").filter(e=>!/^__frame_t(?:=|$)/.test(e)).join("&");return r.origin+"/_f/"+n+"/"+r.pathname.slice(i.length)+(a?"?"+a:"")+r.hash}var ve="{}";function ye(e){if(!e)return null;let t={ver:e.ver,handoff:e.handoff};return e.seq!==void 0&&(t.seq=e.seq),e.note!==void 0&&(t.note=e.note),t}function be(e,t){return e!==null&&e.note===void 0&&t?.note!==void 0?{...e,note:t.note}:e}function xe(e){let t=e?.k;return typeof t=="object"&&t?t:void 0}function Se(e,t,i,a=null){let o=setTimeout,u=clearTimeout,d=queueMicrotask,m=performance.now.bind(performance),h=new TextEncoder,_=null,v=null;try{_=history,v=_.replaceState.bind(_)}catch{}let y=(...e)=>{try{console.warn(...e)}catch{}},b=me(),x=null;try{x=sessionStorage}catch{}let S={storage:x,fetch:typeof fetch=="function"?fetch.bind(globalThis):null,entry:location.origin+location.pathname+location.search,ver:b,priors:[],key:a?.k},C=a?.k,T=typeof requestAnimationFrame=="function"?requestAnimationFrame:e=>o(()=>e(m()),16),D=t?.data??{},O=ye(t?.from),k=t?.gen??0,j=t!==null,M=!1,re=!1,N=null,ie=!1,ae=new AbortController,oe=null,P=null,se=null,ce=!1,F=()=>void 0,I=new Promise(e=>{F=e}),le=!1,ue=!1,de=!1,L=!1,R,z=null,B=null,V=!1,fe=!1,U=!1,Se=!1,Ce=e=>{for(let t of[c(e),l(e)])try{x?.removeItem(t)}catch{}},W=(e,t)=>{try{t!==null&&i.post(e,t)}catch{}},G=()=>U||=V&&(P===null||fe),K=()=>{let e={__frame_hot:!0,ready:P!==null,accept:se!==null,demand:!0};Se=!U,Se&&(e.booting=!0),le&&(e.readData=!0),de&&(e.threw=!0),L&&(e.lacks=!0),z?.assess&&(e.preflight=!0),W(e,N)},we=!1,Te=!1,Ee=!1,De=0,Oe=!1,ke=()=>{we||!ie||Ee||(we=!0,W({__frame_reveal_hold:!0},"*"))},Ae=()=>new Promise(e=>{let t,n=0,r=i=>{if(t===void 0)t=i;else if(i!==t||++n>=8){e();return}try{T(r)}catch{e()}};o(()=>{z!==null&&V&&!document.hidden&&e()},he);try{T(r)}catch{e()}}),je=()=>{Ee||(De=m()),Ee=!0,W({__frame_reveal_ready:!0},"*")},Me=e=>{Te||(Te=!0,e.then(e=>{if(e===!1)return;let t=null;try{t=z?.settle?.()??null}catch{}return(t===null?Ae():new Promise(e=>{o(e,50),Promise.resolve(t).then(e,e)}).then(Ae)).then(je)}))},Ne=()=>{if(Oe||!Ee)return;Oe=!0;let e=()=>{try{z?.afterReveal?.()}catch{}};e(),Ae().then(()=>{e(),je()})},Pe=(e=!1)=>{if(ce||P===null||!j||!re)return;ce=!0;let t=P,n=D;d(()=>{let e;try{e=t(n)}catch(e){throw F(!1),e}let r=!1;try{r=typeof e?.then=="function"}catch{}r?Promise.resolve(e).then(()=>F(!0),e=>{F(!1),d(()=>{throw e})}):F(!0)}),Me(e?I:i.dcl.then(()=>I))},Fe=e=>typeof e=="string"&&p.test(e)?e:void 0,Ie=e=>{let t={__frame_hot_restart:!0},n=Fe(e?.note);n!==void 0&&(t.note=n),e?.required==="hard-reload"&&(t.required="hard-reload"),W(t,N)},Le=Object.freeze({get data(){return re||(ue=!0),!j&&!le&&(le=!0,re&&K()),D},get from(){return O},get gen(){return k},signal:ae.signal,snapshot(e){typeof e=="function"&&(oe=e)},ready(e){typeof e=="function"&&P===null&&(P=e,ke(),K(),M&&W({__frame_hot_ready:!0,gen:k},N),Pe())},accept(e){typeof e=="function"&&(se=e,K())},restart(e){let t={note:e?.note,required:e?.required};if(re){Ie(t);return}let n=R;R={note:Fe(n?.note)??t.note,required:n?.required==="hard-reload"||t.required==="hard-reload"?"hard-reload":void 0}}}),Re=()=>{if(B===null||z===null||q>=0&&!Ke)return;let[e,t]=B;B=null;try{z.afterStart(e,t,Ee?m()-De:void 0)}catch{}},ze=(e,t,n)=>{e.then(e=>{e!==!1&&(B=[t,n],Re())})},Be=e=>{t!==null&&ue&&(le=!0),D={},O=null,k=0;try{x?.removeItem(l(a?.k))}catch{}t!==null&&!e&&Me(i.dcl.then(()=>P===null?void 0:I))},Ve=()=>{Me(i.dcl.then(()=>P===null?void 0:I)),ze(i.dcl,xe(t),!1)};try{addEventListener("error",e=>{let t=String(e.message).startsWith("ResizeObserver loop");de||P!==null||t||(de=!0,K())}),addEventListener("error",e=>{let t=e.target;!L&&!V&&t instanceof HTMLScriptElement&&!t.async&&t.getAttribute("src")&&t.src.startsWith(location.origin+"/_f/"+b+"/")&&(L=!0,K())},!0)}catch{}let He=()=>{o(()=>{!U&&G()&&Se&&K()},0)};try{V=document.readyState==="complete",V||addEventListener("load",()=>{V=!0,He()},{once:!0})}catch{V=!0}G(),I.then(()=>{fe=!0,He()});let q=-1,Ue,We,Ge=!0,Ke=!1,qe,Je=null,Ye=e=>{let t=Je===null;Je=Ge&&e[0]!=="withheld"?e:["withheld",e[1],ve];let n=e[0];if(Ge&&n!=="withheld"){let t={ver:b,handoff:n};Ue!==void 0&&(t.seq=Ue),We!==void 0&&(t.note=We);try{if(x===null)throw Error("no storage");x.setItem(c(C),'{"kv":1,"gen":'+q+',"from":'+JSON.stringify(t)+(qe===void 0?"":',"k":'+JSON.stringify(qe))+',"data":'+(n==="ok"?e[2]:ve)+"}")}catch{n="unavailable"}}else{n="withheld",Ce(C);try{z?.release?.()}catch{}}let r={__frame_hot_snapshotted:!0,gen:q,handoff:n,bytes:e[1]};e[3]!==void 0&&(r.errName=e[3]),W(r,N),t&&(n==="snapshot_error"||n==="unclonable"||n==="oversize")&&y("claude.hot: snapshot",n,e[3])},J=e=>{try{return n(e?.name)}catch{return"other"}},Y=(e,t,n=0)=>Ye(t===void 0?[e,n,ve]:[e,n,ve,J(t)]),Xe=e=>{if(e.gen<=q)return;let t=q>=0;if(q=e.gen,Ue=e.seq,We=Fe(e.note),typeof e.key=="string"&&s.test(e.key)&&e.key!==C&&(Ce(C),C=e.key),Ge&&=e.handoff!==!1,t){Je===null?Ke&&W({__frame_hot_held:!0,gen:q},N):Ye(Je);return}ae.abort();let n=Object.freeze({handoff:Ge,timeoutMs:e.timeoutMs,deadline:e.deadline??r}),i=oe,a=()=>{if(Ge)try{qe=z?.capture()}catch{}if(i===null){Y("empty");return}let e=!1,t=o(()=>{e||(e=!0,Y("snapshot_timeout"))},Math.max(0,n.timeoutMs));Promise.resolve().then(()=>i(n)).then(n=>{if(e)return;e=!0,u(t);let r;try{r=JSON.stringify(n)}catch(e){Y("unclonable",e);return}if(typeof r!="string"){Y("unclonable");return}let i=r.length;try{i=h.encode(r).length}catch{}i>262144?Y("oversize",void 0,i):Ye(["ok",i,r])},n=>{e||(e=!0,u(t),Y("snapshot_error",n))})},c=null;try{c=z?.holdForIme()??null}catch{}if(c===null)a();else{Ke=!0,W({__frame_hot_held:!0,gen:q},N);let e=()=>{Ke=!1,a()};c.then(e,e)}},Ze=e=>{if(!M||j||P===null||e.gen!==k)return;let t=null;try{t=H(x,a&&{k:a.k,g:e.gen})}catch{}if(t!==null&&t.gen!==e.gen){t=null;try{x?.removeItem(l(a?.k))}catch{}}D=t?.data??{},O=be(ye(t?.from??e.from),ye(e.from)),t!==null&&(k=t.gen),j=!0,M=!1,ze(I,xe(t),!0),Pe(!0)},Qe=e=>{let t=b,n=S.entry,r="",i,a=null;try{if(r=location.href,i=_.state,a=_e(r,t,e),a!==null){if(v(i,"",a),location.pathname.startsWith("/_f/"+e+"/"))a=location.href;else return{failed:"navigate event canceled"}}}catch(e){return{failed:J(e)}}b=S.ver=e,S.priors.push(t)>8&&S.priors.splice(1,1);try{S.entry=_e(n,t,e)??n}catch{}return[a,t,n,r,i]},$e=({from:e,to:t})=>{let n,r;if(!ge(t.ver))n="adopt_failed",r="not a version path segment";else if(t.ver===b)n="adopted";else if(!b||e.ver!==b)n="stale";else{let e=Qe(t.ver);"failed"in e?(n="adopt_failed",r=e.failed):n=e[0]===null?"adopt_skipped":"adopted"}r!==void 0&&y(`claude.hot: could not move this page's URL to its new version folder /_f/${t.ver}/ (${r})`);let i={__frame_hot_readdressed:!0,to:t.ver,at:b,outcome:n};W(i,N)},et=0,tt=e=>{let t=se;if(t===null||e.id<=et)return;et=e.id;let n=z?.assess;if(e.preflight===void 0||n===void 0){nt(e,t);return}let r=!1,i=n=>{r||(r=!0,u(s),e.id===et&&nt(e,t,n))},a=()=>i(n.timeout(e)),s=o(a,g+100);n.run(e,window).then(i,a)},nt=(e,t,n)=>{let r,i=!1,a=!1,s,c,l=null,d=e=>{if(a)return!1;if(s!==void 0&&s!==e)return y(`claude.hot: u.${e}() ignored - u.${s}() was called first`),!1;let t=s===void 0;return s=e,t},f=e=>{s="restart",y(`claude.hot: ${e} - restarting`)},p=Object.freeze({from:{ver:e.from.ver,seq:e.from.seq},to:{ver:e.to.ver,seq:e.to.seq},changed:A(e.changed),required:e.required,deadline:e.deadline,adopt:()=>{if(!d("adopt")||e.id!==et)return;let t=e.to.ver;if(p.required!=="none"){f(`u.adopt() needs required 'none', it is '${p.required}'`);return}if(!ge(t)){f("u.adopt() cannot address this version");return}if(!b||t===b)return;let n=Qe(t);if("failed"in n){c="adopt_failed",f(`adopt_failed ${n.failed}; URL not changed`);return}let[r,i,a,o,s]=n;r===null?(c="adopt_skipped",y(`claude.hot: adopt_skipped - page already left /_f/${i}/; URL not changed, update still applied`)):c="adopted",l=()=>{if(b===t){if(r!==null)try{if(location.href!==r)y("claude.hot: adopt_revert_skipped - update not applied; URL left where the page navigated");else{if(v(s,"",o),location.href!==o){y("claude.hot: adopt_revert_failed navigate event canceled - URL still at the new version");return}c="adopt_reverted",y("claude.hot: adopt_reverted - adopt() was called but the handler threw; URL restored")}}catch(e){y(`claude.hot: adopt_revert_failed ${J(e)} - URL still at the new version`);return}b=S.ver=i,S.entry=a,S.priors[S.priors.length-1]===i&&S.priors.pop(),r===null&&(c=void 0)}}},defer(){return d("defer")&&p.deadline.now&&f("u.defer() past the deadline"),pe},restart(e){return d("restart"),s==="restart"&&!a&&(r??=Fe(e?.note),i||=e?.required==="hard-reload"),pe},...n?.update}),m=(t,o)=>{a=!0,t==="threw"?(l?.(),r??=J(o).toLowerCase()):s===void 0&&y(t==="timeout"?"claude.hot: accept handler did not answer in time - restarting":"claude.hot: accept handler settled without defer/restart/adopt - restarting");let u={__frame_hot_verdict:!0,id:e.id};u.verdict=t==="threw"||s===void 0||s==="restart"?"restart":s==="adopt"?"applied":"deferred",u.verdict==="restart"&&(i&&(u.required="hard-reload"),r!==void 0&&(u.note=r)),c!==void 0&&(u.verdict==="applied"||c!=="adopted")&&(u.adopt=c),W(Object.assign(u,n?.verdict),N)},h=!1,g=(e,t)=>!h&&(h=!0,u(_),m(e,t),!0),_=o(()=>g("timeout"),e.verdictTimeoutMs);Promise.resolve().then(()=>t(p)).then(()=>g("settled"),e=>{!g("threw",e)&&s==="adopt"&&Ie({note:J(e).toLowerCase()}),y("claude.hot: accept",J(e))})};try{e.hot===void 0&&Object.defineProperty(e,"hot",{value:Le,writable:!1,configurable:!1,enumerable:!1})}catch{}return{hot:Le,boot:S,afterConnect(){ie=!0,(t!==null||P!==null)&&ke()},onInit(e,n){N=n,re=!0;let r=w(e)?e:null;r?.phase==="final"&&t!==null&&t.gen===r.gen?(j=!0,O=be(O,ye(r.from)),Ve()):(M=r?.phase==="pending",Be(M),j=!M,k=r?.gen??0,O=ye(r?.from)),K(),Se&&o(()=>{U||(U=!0,K())},f),M&&P!==null&&W({__frame_hot_ready:!0,gen:k},n),R!==void 0&&(Ie(R),R=void 0),Pe()},onNoInit(){re=!0,Be(!1),j=!0,Pe()},onShell(e){return e?.__frame_revealed===!0?(Ne(),!1):E(e)?(Xe(e),!0):ee(e)?(Ze(e),!0):te(e)?(tt(e),!0):ne(e)?($e(e),!0):!1},attachExtras(e){z=e,Re(),e.assess&&K()},inSlot:()=>l(C)}}var Ce=256;function W(e,t,n){for(let t of e)n(t)&&e.delete(t);e.size>=Ce&&!e.has(t)&&e.delete(e.values().next().value),e.add(t)}function G(e,t,n,r){try{let i=e[t];if(typeof i!="function")return;e[t]=function(...e){let t=e[0];if(r){let t;try{t=r(this,e)}catch{}if(t!==void 0)return t}let a=i.apply(this,e);try{n?.(this)}catch{}return a===e[0]?t:a}}catch{}}var K=()=>void 0,we;function Te(){if(we)return we;let e={media:new Set,contexts:new Set,outlets:new WeakMap,wakeLocks:new Set,gate:null,refuse:null,onStart:null,onStop:null};we=e;let t=t=>e.gate?.(t),n=t=>{e.onStop?.(t)},r=window.HTMLMediaElement?.prototype;r&&(G(r,"play",t=>{W(e.media,t,e=>e.paused),e.onStart?.(t)},t),G(r,"pause",n));let i=window.AudioContext,a=window.AudioNode?.prototype;if(i&&a){let{connect:r}=a,{createGain:o}=i.prototype,s=(t,n)=>{let a=t.context,s=n[0];if(a instanceof i&&s instanceof AudioDestinationNode&&s.context===a){let t=e.outlets.get(a);t||(t=o.call(a),r.call(t,s),e.outlets.set(a,t)),n[0]=t}};G(a,"connect",t=>{let n=t.context;n instanceof i&&(W(e.contexts,n,e=>e.state==="closed"),e.onStart?.(n))},s),G(a,"disconnect",void 0,s),G(i.prototype,"resume",void 0,t),G(i.prototype,"suspend",n)}try{let t=window.WakeLock?.prototype,n=t?.request;t&&typeof n=="function"&&(t.request=function(...t){if(e.refuse)return e.refuse();let r=n.apply(this,t);return Promise.resolve(r).then(t=>{W(e.wakeLocks,t,e=>e.released),e.onStart?.(t)},K),r})}catch{}return e}function Ee(e){if(/"(replaces|g)":/.test(window.name))return;let t=!1;e.focusAsked=null,G(HTMLElement.prototype,"focus",void 0,(n,[r])=>{document.hasFocus()?e.focusAsked=null:!t&&n.checkVisibility?.({visibilityProperty:!0})!==!1&&!n.matches(":disabled")&&(e.focusAsked=[n,r],t=!0,queueMicrotask(()=>t=!1))});let n=()=>{e.focusAsked=null,t=!1};G(HTMLElement.prototype,"blur",t=>{t.contains(e.focusAsked?.[0]??null)&&n()}),addEventListener("pointerdown",n,!0)}function De(){let e=new WeakMap;try{let{prototype:t}=IntersectionObserver,{observe:n}=t;t.observe=function(t){if(n.call(this,t),!e.has(t)){let n=()=>void e.set(t,t.classList.value);n(),queueMicrotask(n)}}}catch{}return e}function Oe(){let e=Object.prototype;Reflect.defineProperty(e,"isEvalSupported",{set(t){if(this!==e)try{if("compiledGlyphs"in this?t!==!1:t===!0&&!this.xref)return;Reflect.defineProperty(this,"isEvalSupported",{value:t,writable:!0,enumerable:!0,configurable:!0})}catch{}},configurable:!0})}function ke(e,t){for(let n=0;n<8;n++){if(t(e))return!0;if(!e.parent||e.parent===e)break;e=e.parent}return!1}function Ae(){let e=parent,t=/"allKey":"([^"]+)/.exec(window.name)?.[1];return t&&addEventListener("message",n=>{if(n.source!==e||!n.isTrusted)return;let r=!0;try{let e=n.data;r=Object(e)===e&&!(e.__frame_key===t&&delete e.__frame_key)&&(e.constructor!==Object||/^(frame-sync:|goto_|follow_|copy_page_|desktop_)/.test(e.type)||Object.keys(e).some(t=>/^(__f|tray$)/.test(t)&&(t!=="__frame_draft_ask"||e.leaving!==!1)))}catch{}r&&n.stopImmediatePropagation()},!0),!!t}function je(){let[e,t]=/"(?:post|call)Key":"([^"]+)/.exec(window.name)??[];if(e){window.name.endsWith(e)&&(window.name=window.name.slice(0,-e.length));let t=()=>{String(window.name).includes(e)||(window.name+=e)};addEventListener("pageswap",t),addEventListener("load",()=>removeEventListener("pageswap",t)),addEventListener("pagehide",e=>{e.persisted||addEventListener("unload",t)})}return t}function Me(e){let t=parent,n=null,r=()=>n??t,i=je(),a=(e,n,...r)=>e.postMessage(i&&e===t?{...n,__frame_key:i}:n,...r),o=i=>n||e?i===r():i!==window&&ke(t,e=>e===i);return{post(e,i){n?a(r(),e,i):ke(t,t=>a(t,e,i))},on(e){let t=t=>{let r=t.source;o(r)&&e(t.data,t.origin,t.isTrusted,()=>{n??=r})};return addEventListener("message",t),()=>removeEventListener("message",t)},line(e,n){let r=e.map(()=>new MessageChannel);return r.forEach(({port1:r,port2:i},o)=>{r.onmessage=e=>n(e.data);try{a(t,{__frame_read_line:!0},e[o],[i])}catch{}}),e=>r.forEach(t=>t.port1.postMessage(e))},port:e=>({post(t,n){n?.activation?a(r(),t,{targetOrigin:e,includeUserActivation:!0,...n.transfer&&{transfer:n.transfer}}):n?.transfer?a(r(),t,e,n.transfer):a(r(),t,e)},on(t,n){let r=n=>{o(n.source)&&n.origin===e&&t(n.data,n)};return addEventListener("message",r,n),()=>removeEventListener("message",r,n)}})}}function Ne(){let e={post:()=>void 0,on:()=>()=>void 0};return{...e,line:()=>e.post,port:()=>e}}function Pe(e){let t=[],n=e(e=>{let n=e.id-1;t[n]?.(e),t[n]=void 0}),r=e=>new Promise((r,i)=>n({...e,id:t.push(({blob:e,code:t="unavailable",bytes:n})=>e?r(e):i({code:t,bytes:n,message:"read failed"}))}));return{readAsset:async(e,t)=>r({asset:typeof e=="string"?e:"",max:Number(t?.maxBytes)}),readPhoto:e=>r({photo:e})}}var Fe=500,Ie=2e4,Le="data-token-reads",Re="data-frame-refused-watch",ze="data-frame-unsupported",Be=/(?:^|\s)stylesheet(?:\s|$)/i;function Ve(e,t){let n="";if(e instanceof HTMLScriptElement?n=e.src:e instanceof HTMLLinkElement&&Be.test(e.rel)&&(n=e.href),!n)return null;try{let e=new URL(n);return e.origin===location.origin&&e.pathname.startsWith(t)?e.origin+e.pathname:null}catch{return null}}function He(e,t,n){if(!e||t!=="query")return;let r="/_f/"+e+"/";document.documentElement.setAttribute(Re,"");let i=location.href,a=fetch,o=setTimeout,s={method:"HEAD",cache:"no-store",credentials:"same-origin"},c=e=>e.ok||e.status===304,l=!1,u=!1,d=()=>removeEventListener("error",p,!0),f=async e=>{let t=await a(e,s);if(c(t))u=!0;else if(t.status===403){let t=await a(i,s);if(c(t)){let t=(await a(e,s)).status;t===403?(u=!0,document.documentElement.setAttribute(ze,""),n()):t<500&&(u=!0)}else t.status>=400&&t.status<500&&(u=!0)}},p=e=>{if(u||l)return;if(document.documentElement.hasAttribute(Le)){u=!0,d();return}let t=Ve(e.target,r);t&&(l=!0,o(()=>{f(t).catch(()=>void 0).finally(()=>{l=!1,u&&d()})},Fe))};addEventListener("error",p,!0),addEventListener("load",d,{once:!0}),o(d,Ie)}var q="__frame_scroll",Ue="__frame_scroll_framed",We=150,Ge=18e5,Ke=310,qe=160,Je=3e4,Ye="p,h1,h2,h3,h4,h5,h6,li,pre,blockquote,tr,dt,dd,figcaption,summary",J=()=>innerWidth<=Ke&&innerHeight<=qe,Y=e=>{let t=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),n="";for(;n.length<600&&t.nextNode();)n+=t.currentNode.nodeValue.slice(0,600-n.length);let r=n.replace(/\s+/g," ").trim().slice(0,120),i=0x811c9dc5;for(let e=0;e<r.length;e++)i=Math.imul(i^r.charCodeAt(e),16777619);return r.length>11?i>>>0||1:0},Xe=e=>{for(let t=e;t&&t!==document.scrollingElement;t=t.parentElement){let n=getComputedStyle(t).position;if(n==="fixed"||n==="sticky"||t!==e&&t.scrollTop)return!1}return!0},Ze=()=>{let e=[],t=[];try{for(let n=0;n<16;n++){let r=document.elementFromPoint(innerWidth/(n%2?4:2),innerHeight*(n>>1)/8+1),i=r?.closest(Ye)??r;for(;i&&!i.matches(Ye)&&![...i.childNodes].some(e=>e.nodeType===3&&e.nodeValue?.trim());)i=i.parentElement;let a=i&&!t.includes(i)?Y(i):0;a&&!e.some(e=>e[0]===a&&e[2]===i.tagName)&&Xe(i)&&(t.push(i),e.push([a,Math.round(i.getBoundingClientRect().top),i.tagName]))}}catch{}return e.sort((e,t)=>+(e[1]<0)-(t[1]<0)),e.length?e.slice(0,3):void 0},Qe=(e,t)=>{let n;try{for(let[r,i,a]of e.a??[]){let e=document.getElementsByTagName(a),o;for(let t=0;t<e.length&&e.length<5e3;t++)Y(e[t])===r&&(o=o===void 0||o?.contains(e[t])?e[t]:null);let s=o?.getBoundingClientRect();if(s?.height&&o.checkVisibility?.()!==!1&&Xe(o)&&isFinite(i)){if(n??=Math.max(0,Math.round(scrollY+s.top-i)),t===void 0)break}else if(o!==null&&t!==void 0)return t}}catch{}return n??t??e.y};function $e(){try{let e=location.ancestorOrigins;return e&&(origin==="null"||e[0]!==origin)?{frame:null}:{frame:frameElement??null,nested:e&&e[1]===origin}}catch{return{frame:null}}}function et(e,t){let n,r=!1,i=()=>{try{let t=sessionStorage.getItem(e);(r?localStorage.getItem(e)===n:!document.hidden)?localStorage.removeItem(e):!r&&t!==null&&(n=JSON.stringify({...JSON.parse(t),t:Date.now()}),localStorage.setItem(e,n))}catch{}};document.addEventListener("visibilitychange",()=>{t(),i()}),addEventListener("pagehide",()=>{r=!0,i()});try{if(sessionStorage.getItem(e)!==null){i();return}let t=localStorage.getItem(e)??"{}";localStorage.removeItem(e);let n=Date.now()-JSON.parse(t).t;n>=0&&n<Ge&&sessionStorage.setItem(e,t)}catch{}}function tt(e){let t=e===void 0?q:q+":"+e,{frame:n,nested:r}=$e(),i=n!==null,a=()=>{try{return n.inert===!0||(r??!!n?.ownerDocument.defaultView?.frameElement)}catch{return!0}},o,s=()=>{if(o===void 0)try{o=location.pathname.replace(/^\/_f\/[^/]{1,128}\//,"")}catch{o=null}return o},c;try{c=/^\/_f\/[^/]+\/(.*?)(index\.html)?$/.exec(location.pathname)?.[1]||void 0}catch{}let l=0,u=!1,d=!1,f=!1,p={y:0},m=null,h=e=>{try{if(!i){sessionStorage.setItem(t,JSON.stringify({...e,p:c}));return}let n=s();n!==null&&!a()&&sessionStorage.setItem(Ue,JSON.stringify({...e,p:n}))}catch{}},g=e=>{if(clearTimeout(l),m===null)return;let t=m;m=null,h({y:t,a:e&&t>0?Ze():void 0})},_=()=>(clearTimeout(l),l=setTimeout(g,We,!0),m=scrollY),v=()=>{u?u=!1:(d=!0,_())};try{addEventListener("scroll",v),addEventListener("frame-edit",()=>h({y:_()})),!i&&/Android.* Claude\//.test(navigator.userAgent)&&!de(window.name).noDeviceStorage&&et(t,()=>g(!0)),addEventListener("pagehide",()=>g())}catch{}let y=!1,b=()=>{if(i&&a())return null;let e=i?Ue:t,n;try{n=sessionStorage.getItem(e)}catch{return null}if(n===null)return null;let r;try{r=JSON.parse(n)}catch{r=null}let{y:o,a:l,p:u,t:d}=r??{};if(!(typeof o=="number"&&Number.isFinite(o)&&o>=0)){try{sessionStorage.removeItem(e)}catch{}return null}return u===(i?s():c)?{y:o,a:Array.isArray(l)&&l.length<4&&l.every(e=>Array.isArray(e)&&typeof e[0]=="number"&&Number.isFinite(e[1])&&typeof e[2]=="string")?l:void 0,t:d}:(y=!0,null)},x=!1,S=-1,C,w=e=>{try{let t=scrollY,n=Qe(e,e.t?C??=t:void 0);scrollTo({top:n,left:0,behavior:"instant"}),p=J()?e:{y:n,a:e.a,t:n===C||!O?e.t:void 0},f=!0,clearTimeout(l),m=null,h(p),S=scrollY,S!==t&&(u=!0);let r=n!==e.y&&document.readyState!=="complete";(S!==n||r)&&!x&&(x=!0,addEventListener("load",()=>{try{scrollY===S&&w(b()??p)}catch{}},{once:!0}))}catch{}},T=()=>{try{return!!location.hash}catch{return!0}},E=!1,ee=()=>{try{if(E||!J())return;E=!0;let e=Date.now(),t=()=>{try{removeEventListener("resize",t)}catch{}Date.now()-e>Je||d||T()||w(b()??p)};addEventListener("resize",t)}catch{}},D=!1,O=!1;return{short:()=>x,saved:()=>!!b()?.y,restore(){if(D)return;if(D=!0,!i&&!innerHeight&&addEventListener("resize",()=>document.readyState==="complete"&&document.querySelector(":target")?.scrollIntoView({behavior:"instant"}),{once:!0}),b()===null&&(i||y)){h({y:0});return}if(T()||O&&d)return;let e=b();e!==null&&(w(e),ee())},promoted(){if(O||(O=!0,T()))return;let e=b();e===null?f&&w(p):(w(e),ee())}}}var nt=37297,rt=2,it=12e4,at=["getProgramParameter","getProgramInfoLog","getAttribLocation","getUniformLocation","useProgram","validateProgram","detachShader"];function ot(){let e=performance.now.bind(performance),t=new WeakSet,n=it;for(let{prototype:r}of[WebGLRenderingContext,WebGL2RenderingContext]){let i=r,{linkProgram:a,getProgramParameter:o,getExtension:s}=i;r.linkProgram=function(e){let n=s.call(this,"KHR_parallel_shader_compile");a.call(this,e),n&&t.add(e)};for(let r of at){let a=i[r];i[r]=function(...r){let i=r[0];if(r[1]!==nt&&t.delete(i)){let t=e()+n,r=0;for(;e()<t;)if(e()>=r){if(o.call(this,i,nt)!==!1)break;r=e()+rt}n=t-e()}return a.apply(this,r)}}}}function st(e,t,n,r){let i=null;try{i=window.trustedTypes?.createPolicy("frame-runtime",{createScriptURL:e=>e})??null}catch{}let a=window.Worker,o=a?.prototype,s=Object.freeze({Worker:a,workerOn:o?.addEventListener,workerPost:o?.postMessage,workerTerminate:o?.terminate,fetch:window.fetch.bind(window),preventDefault:Event.prototype.preventDefault,now:Date.now,policy:i,origins:t});n(e).then(e=>e?.bootTopLevel?e.bootTopLevel(s,r):r.settle()).catch(()=>r.settle())}var ct=function(e,t,n){let r=Promise.resolve();function i(e){let t=new Event("vite:preloadError",{cancelable:!0});if(t.payload=e,window.dispatchEvent(t),!t.defaultPrevented)throw e}return r.then(t=>{for(let e of t||[])e.status==="rejected"&&i(e.reason);return e().catch(i)})},lt=window===top,ut=Object.getOwnPropertyDescriptor(window,"claude"),dt=fe(lt,window.__FRAME_PREAMBLE?.topLevel,ut?.writable===!1),ft=typeof dt=="object"&&dt[0],X=ft?Ne():Me(dt==="framed"&&Ae());(function(){let e=Object.defineProperty,t=globalThis,n=["RTCPeerConnection","webkitRTCPeerConnection","RTCDataChannel","RTCIceCandidate","RTCSessionDescription","RTCRtpSender","RTCRtpReceiver"],r=0;for(let i=0;i<n.length;i++){let a=n[i];try{e(t,a,{value:void 0,writable:!1,configurable:!1})}catch{try{delete t[a]}catch{}try{e(t,a,{value:void 0,writable:!1,configurable:!0})}catch{}}typeof t[a]=="function"&&r++}if(r&&dt==="framed")try{X.post({__frame_rtc_lockdown_failed:r},"*")}catch{}})(),Oe();var pt=1e4,mt=30,ht=35e3,gt=2e3,_t=2e3,vt=300,yt=Object.freeze([...window.__FRAME_PREAMBLE?.origins??["https://claude.ai","https://preview.claude.ai"]]),bt="https://*.";function xt(e){for(let t of yt)if(t.endsWith(":*"))try{let n=new URL(e);if(`${n.protocol}//${n.hostname}:*`===t)return!0}catch{}else if(t.startsWith(bt)){if(St(t.slice(10),e))return!0}else if(e===t)return!0;return!1}function St(e,t){if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e))return!1;let n;try{n=new URL(t)}catch{return!1}if(n.protocol!=="https:"||n.port!==""||n.origin!==t)return!1;let r=n.hostname;if(!r.endsWith(`.${e}`))return!1;let i=r.slice(0,r.length-e.length-1);return/^[a-z0-9-]+$/.test(i)}var Ct=Object.freeze({...window.__FRAME_PREAMBLE?.capabilities}),Z=window.__FRAME_PREAMBLE?.transforms,wt=window.__FRAME_PREAMBLE?.comments,Tt=window.__FRAME_PREAMBLE?.translate,Et=j(window.__FRAME_PREAMBLE?.cred),Dt=(()=>{try{let[e]=performance.getEntriesByType("navigation"),t=e?.serverTiming?.find(e=>e.name==="frame-cred-exp");return t!==void 0&&/^\d{1,15}$/.test(t.description)?M(Number(t.description)):void 0}catch{return}})();function Ot(e){return ct(()=>import("/_runtime/"+e),void 0)}var kt=new Set;function At(e,t=e){return Ot(e).then(e=>{for(let t in e)return e;if(e)throw kt.add(t),Error("empty");return e})}var jt=new Set,Mt=setTimeout,Nt=fetch,Pt=AbortController,Ft=800+800*Math.random(),It=3e3,Lt=null,Rt=new Map;function zt(e,t){let n=Rt.get(e);return n||Rt.set(e,n=Bt(e,t)),n}function Bt(e,t){if(Lt?.has(e))return Promise.resolve("csp");if(navigator.onLine===!1)return Promise.resolve("offline");let n=new Pt,r=!1;return Mt(()=>{r=!0,n.abort()},It),Nt("/_runtime/"+e,{cache:"reload",signal:n.signal}).then(e=>(n.abort(),e.ok?/javascript/i.test(e.headers.get("content-type")??"")?t instanceof Error&&/:\d+:\d+\)?$/m.test(t.stack??"")?"eval":"served":"mime":"http"),()=>r?"timeout":Lt?.has(e)?"csp":"net")}function Vt(e){if(!Lt){let e=Lt=new Set;try{document.addEventListener("securitypolicyviolation",t=>{let n=/\/_runtime\/([^/?#]+)/.exec(t.blockedURI);n&&t.disposition!=="report"&&e.add(n[1])})}catch{}}return At(e).catch(()=>new Promise(t=>Mt(t,kt.has(e)?0:Ft)).then(()=>At(e+"?r=1",e)).then(t=>{if(t!==void 0){jt.add(e);try{zt(e)}catch{}}return t}))}function Ht(e,t,n){return{contract:e.contract,changes:new Set(e.changes??[]),flags:new Set(e.flags??[]),capabilities:e.capabilities??{},capBudgets:e.capBudgets??{},brokerGen:e.brokerGen,transforms:new Map,shellOrigin:t,shell:n,mount:on,pipe:()=>({wrap:(e,t)=>(...e)=>{try{return t(...e)}catch(e){return Promise.reject(e)}}})}}var Ut=null,Q=null,Wt=[];function Gt(e,t,n){try{Object.defineProperty(e,t,{value:n,writable:!1,configurable:!1,enumerable:!0})}catch{try{Object.defineProperty(e,t,{value:n,writable:!1,configurable:!0,enumerable:!0})}catch{}}}var Kt=!1,qt=!1;function Jt(e){if(e.hostBackground===!0)return 0;let t=e.hostBackgroundPaceMs;return typeof t=="number"&&t>0&&t<1/0?t:void 0}function Yt(e){let t=document.documentElement;e==="light"||e==="dark"?(t.dataset.theme=e,t.style.colorScheme=e,Kt=!0):Kt&&(delete t.dataset.theme,t.style.colorScheme="",Kt=!1)}function Xt(e){let t=document.documentElement.dataset;e==="anthropic"||e==="system"?(t.viewerFont=e,qt=!0):qt&&(delete t.viewerFont,qt=!1)}var $=new Map,Zt=(e,t)=>Array.isArray(e)&&e.includes(t),Qt=null;function $t(){let e,t={u:new Promise(t=>{e=t}),r:n=>{t.done=!0,e(n)},done:!1,nulled:!1};return t}function en(e,t){e.nulled=!0,e.ver=t,e.r(null)}function tn(e,t){for(let[n,r]of $)r.done||(t&&r.asked?t(n,r):en(r,e))}function nn(){for(let e of $.values())if(e.asked&&!e.done)return!0;return!1}var rn=Object.freeze(Object.assign(Object.create(null),{call:Function.prototype.call,apply:Function.prototype.apply,bind:Function.prototype.bind})),an=!1,on=(e,t)=>{let n=$.get(e);if(n?.nulled&&an)n=$t(),$.set(e,n);else if(!n||n.done){n?.nulled&&Q&&X.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:e,phase:"install"}},Q);return}let r=typeof t=="function"?Object.setPrototypeOf(t,rn):Object.assign(Object.create(null),t);typeof r.then=="function"&&delete r.then,n.want=void 0,n.r(Object.freeze(r))};function sn(){let e=ut?.value??{};Gt(window,"claude",e);for(let t of Object.keys(Ct))e[t]===void 0?$.set(t,$t()):Gt(e,t,e[t]);if(e.use===void 0){let t=t=>{if(typeof t!="string"||!Object.hasOwn(Ct,t))return Promise.resolve(null);let n=$.get(t);return n?(Qt&&(n.nulled||n.want!==void 0)&&(n=Qt(t,n)),n.asked=!0,n.u):Promise.resolve(e[t]??null)};try{Object.defineProperty(e,"use",{value:t,writable:!0,configurable:!0,enumerable:!1})}catch{}}return e}function cn(e){let t=performance.now()+vt,n=e?"__frameWait":"__frameSize";(window[n]=()=>{(e?Math.abs(innerWidth-e)>1:!innerWidth)&&performance.now()<t&&document.write(`<script src=${URL.createObjectURL(new Blob(["document.currentScript.remove();",n,"()"]))}><\/script>`)})()}if(dt==="framed"){let e,t=Z&&V.test(Z)?Vt(Z).catch(t=>{e={f:Z,e:t}}):Promise.resolve(void 0),n=e=>{if(e.type==="auxclick"&&e.button!==1)return;let t=e.target,n=t&&t.closest?t.closest("a[href],area[href]"):null;if(!n)return;let r=n.getAttribute("href");if(!r)return;let i;try{i=new URL(r,document.baseURI)}catch{return}if((i.protocol==="http:"||i.protocol==="https:")&&i.origin!==location.origin){e.preventDefault();let t=(n.getAttribute("target")??"").toLowerCase(),r=e.type==="auxclick"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!["","_self","_top","_parent"].includes(t);X.post({__frame_nav:!0,url:i.href,newTab:r},"*")}};addEventListener("click",n,!0),addEventListener("auxclick",n,!0);let r={},i=e=>{e.isTrusted&&(r.pointer=!0)},a=e=>{e.isTrusted&&(r.click=!0)};addEventListener("pointermove",i,{capture:!0,passive:!0}),addEventListener("click",a,{capture:!0,passive:!0});let o={cb:null};addEventListener("keydown",e=>o.cb?.(e),!0);let s={cb:null,observed:De(),script:document.currentScript};addEventListener("afterprint",e=>s.cb?.(e));let c={cb:null};addEventListener("keydown",e=>c.cb?.(e));let l=Te();Ee(l),B(),t.then(e=>e?.installEscapeForward?.(o,e=>{Q&&X.post(e,Q)})),t.then(e=>{try{e?.installFocusKeep?.(l)}catch{}}),t.then(e=>{try{e?.installLightDark?.()}catch{}}),t.then(e=>{if(!e?.wireNav)return;let t=X.port("*");e.wireNav(t,()=>y&&Object.hasOwn(y,"nativeNewTab")?y.nativeNewTab:void 0),removeEventListener("click",n,!0),removeEventListener("auxclick",n,!0),removeEventListener("pointermove",i,!0),removeEventListener("click",a,!0),e.wireEngagement?.(r,t,l)});let u=null;try{u=tt(ce(window.name))}catch{}try{let{wide:e}=JSON.parse(window.name);e&&window.credentialless&&ot(),(e||Et!=="ticket"&&!innerWidth)&&cn(e)}catch{}document.addEventListener("DOMContentLoaded",()=>{window[Symbol.for("frame.hostTags")]??=document.querySelectorAll("script[id^=claude-]")});let f=document.readyState==="loading"?new Promise(e=>document.addEventListener("DOMContentLoaded",()=>e(),{once:!0})):Promise.resolve(),p="dcl",m=!1;f.then(()=>{m=!0});let h=null,g=null;try{g=d(window.name),h=H(null,g)}catch{}let _=sn(),v=null;{try{v=Se(_,h,{post:(e,t)=>X.post(e,t),dcl:f},g)}catch{}let n=(e=2,t=1e3)=>{let r=e=>void Mt(n,t*(1+Math.random()),e,Math.min(2*t,8e3));document.hidden?r(e):Nt(location.href,{method:"HEAD",cache:"no-store"}).then(({status:t})=>t<500?At(Z+"?r="+e,Z).then(e=>e.installHotExtras?.(v),()=>{e<4&&r(e+1)}):r(e),()=>r(e)).catch(()=>void 0)};t.then(t=>{v&&(e||jt.has(Z))&&(v.lostEarly=F,!t&&!Lt?.has(Z)&&n())}),t.then(e=>{try{v&&e?.installHotExtras?.(v)}catch{}})}let y=null,b=null,x=0,S=X.on((e,t,n,r)=>{xt(t)&&ie(e)&&(r(),y=e.__frame_init,Q=t,S(),E(x),b?.())}),C;if(Et==="ticket")try{let e=Pe(e=>X.line(yt.filter(e=>!e.includes("*")),e));C=e.readPhoto,Reflect.defineProperty(_,"readAsset",{value:e.readAsset})}catch{}if(Et){let e=Dt===void 0?{__frame_cred:Et}:{__frame_cred:Et,exp:Dt};for(let t of yt)try{t.includes("*")||X.post(e,t)}catch{}}X.post({__frame_connect:!0},"*");try{v?.afterConnect()}catch{}let T=setTimeout,E=clearTimeout,ee=()=>new Promise(e=>T(e,0)),D=()=>NaN,O=()=>[];try{D=performance.now.bind(performance),O=performance.getEntriesByType.bind(performance)}catch{}let k=0,A=null,te=window.name.includes('"usable":['),ne=!1,j=()=>{try{X.post({__frame_alive:!0},"*"),A&&!y&&(te||!m)&&!nn()&&D()<ht&&(A(),X.post({__frame_init_wait:!0},"*"))}catch{}k=T(j,gt)},M=()=>E(k);addEventListener("load",()=>{ne=!0,te&&A&&!y||M()},{once:!0});let N=new Promise(e=>{b=e;let t=n=>{x=T(()=>{n>1?t(n-1):(A=null,ne&&M(),S(),e())},te?gt:pt)};A=()=>{E(x),t(te?mt:1)},A()});j();let F=new WeakSet;addEventListener("error",e=>{e.target&&F.add(e.target)},!0);let I=e=>{Wt&&Wt.length<20&&(Wt[Wt.length]=e)};addEventListener("error",I),addEventListener("unhandledrejection",I);try{He(me(),Et,()=>{t.then(e=>{try{e?.drawRefusedNotice?.(X.port("*"))}catch{}})})}catch{}let de=()=>{let e=[];try{e=[...document.querySelectorAll("link[rel~=stylesheet]:not([rel~=alternate])")].filter(e=>!e.sheet&&!e.disabled&&!F.has(e)&&e.getAttribute("href")&&URL.canParse(e.href)&&(!e.media||matchMedia(e.media).matches))}catch{}let t=e.length;return t===0?Promise.resolve():new Promise(n=>{try{let r=_t-D();r>0&&(p="sheets");let i=T(n,r>0?r<_t?r:_t:0),a=()=>{--t===0&&(E(i),n())};for(let t of e)t.addEventListener("load",a,{once:!0}),t.addEventListener("error",a,{once:!0})}catch{n()}})};f.then(()=>{try{u?.restore()}catch{}});let L=Promise.all([N,t]).then(e=>new Promise(t=>{y?.showWhileLoading&&!u?.saved()&&e[1]?.watchFirstView?.(t)})),R=Promise.all([N,Promise.race([f,L]),t]).then(e=>{if(!y||!Q)return;let t=Jt(y),n=y.hostOverlays===!0;if(!n&&!t)return;let r=e[2],i=e=>{try{return e?.()===!0}catch{return!1}},a={cover:i(r?.declaresCover),...y.hostSides===!0&&{sides:i(r?.declaresSides)},...r?.answerLayoutCheck&&{checks:!0},...i(r?.declaresNoJump)&&{noJump:!0},...y.hostInsetTold===!0&&r?.answerLayoutCheck&&{insetTold:!0}};if(n&&X.post({__frame_layout:a},Q),t===void 0)return;let o=Q;return ee().then(de).then(()=>{try{r?.watchBackground?.(e=>X.post({__frame_layout:{...a,background:e}},o),t)}catch{}})}),z={cb:null};X.on((e,t)=>{if(xt(t)&&ae(e)){try{u?.promoted()}catch{}z.seen=!0,z.cb?.()}}),N.then(async()=>{if(!y||!Q){Wt=void 0,tn();try{v?.onNoInit()}catch{}return}Yt(y.theme),Xt(y.font),y.hostVisible===!1&&t.then(e=>e?.applyHostVisible?.(!1,l));let n=e=>{e!==void 0&&t.then(t=>t?.applyHostQuiet?.(e,l))};if(n(y.hostQuiet),y.hostKeys!==void 0){let e=Q,n=y.hostKeys;t.then(t=>t?.installHostKeyForward?.(c,n,t=>X.post(t,e),X.port(e)))}try{v?.onInit(y.hot,Q)}catch{}let r=Q,i=X.port(r),a=(e,t)=>X.post({__frame_cap_telemetry:{kind:"cap-load-error",cap:e,phase:t}},r),o=(e,t)=>kt.has(e)?"empty":t,d=(e,t,n)=>void new Promise(e=>e(zt(t,n))).then(n=>a(e,o(t,n)),()=>a(e,o(t))),g=(e,t)=>X.post({__frame_cap_recovered:{cap:e,phase:o(t)}},r),_=y.brokerGen,b=()=>v?.boot.ver??"",x=b(),S=(e,t)=>{let n=b();E(t.t),t.sent=!0,t.want=n,t.t=T(()=>{t.done||(t.sent=!1,en(t,n))},pt),X.post({__frame_cap_want:!0,cap:e,ver:n},r)},k=(e,t)=>{let n=$.get(e.cap),r=Ct[e.cap];if(!t||!n||n.done||n.want!==e.ver||!V.test(r))return;if(E(n.t),n.want=void 0,_=e.brokerGen??_,e.ver!==b()){S(e.cap,n);return}if(!e.grant||e.cap==="network"){en(n,e.ver);return}let i=Ut,o=Ut={...i,capabilities:{...i.capabilities,[e.cap]:e.grant},capBudgets:{...i.capBudgets,[e.cap]:{...i.capBudgets[e.cap],...e.budgets}}};Vt(r).then(t=>{jt.has(r)&&g(e.cap,r),o.brokerGen=_,an=!0;try{t?.install?.(o)}catch{a(e.cap,"install")}finally{an=!1}},t=>d(e.cap,r,t)).then(()=>{n.done||en(n,e.ver)})},A=!1,te=!1;X.on((e,a,o)=>{if(a!==r)return;try{if(v?.onShell(e))return}catch{}if(P(e)&&Yt(e.__frame_theme.theme),se(e)&&Xt(e.__frame_font.font),le(e)&&k(e,o),o&&ue(e)&&(_=e.brokerGen??_),oe(e)){let n=e.__frame_host_visible.visible;t.then(e=>e?.applyHostVisible?.(n,l))}o&&n(e?.__frame_host_quiet),e?.__frame_native_new_tab_off&&delete y?.nativeNewTab;let s=e;(s?.__frame_layout_check||s?.__frame_layout_inset)&&t.then(t=>t?.answerLayoutCheck?.(e,e=>X.post({__frame_layout_verdict:e},r)));let c=e?.__fc_mode;c&&typeof c=="object"&&!A&&wt&&V.test(wt)&&(A=!0,Vt(wt).then(e=>e.install?.(r,c.on===!0,i)).catch(()=>void 0));let u=e?.__ft_cmd;u&&typeof u=="object"&&!te&&Tt&&V.test(Tt)&&(te=!0,Vt(Tt).then(e=>e.install?.(r,u,i)).catch(()=>void 0))});let ne=Object.keys(y.capabilities??{}),j=ne.filter(e=>Object.hasOwn(Ct,e)).map(e=>[e,Ct[e]]).filter(e=>typeof e[1]=="string"&&V.test(e[1])),N=r,ie=!1,ae=()=>void 0,ce=new Promise(e=>{ae=()=>{ie=!0,e()}}),F=()=>(ie||(p="caps"),ce),I=h!==null||w(y.hot)||y.hostVisible===!1||y.hostOverlays===!0;m&&(p="init");let B=Jt(y)!==void 0;L.then(()=>R).then(()=>m||X.post({__frame_first_view:!0},N));let fe=f.then(()=>(B&&F(),B?R:void 0)).then(()=>I?F():ee()).then(de).then(()=>{let e=!0;try{e=I||nn()}catch{}return e?F():void 0}).then(()=>{M();let e=re(O,D),n=!1;try{n=!u?.short()&&!location.hash&&!document.querySelector("iframe,video,object,embed")&&![...document.querySelectorAll("script")].some(e=>e.src&&e.async)&&[...document.querySelectorAll("img")].every(e=>e.complete)}catch{}X.post(e?{__frame_ready:!0,nav:e,gate:p,steady:n}:{__frame_ready:!0,gate:p,steady:n},N),t.then(e=>{e?.installSizeReporter?.(N,z,i,s),e?.installPaintReporter?.(i),e?.installDrawnReporter?.(i,y?.drawnAtRest===!0)}),t.then(e=>{try{e?.installTabStop?.(e=>X.post(e,N))}catch{}})}),pe=await Promise.allSettled(j.map(([,e])=>Vt(e))),H=await t;if(H?.buildBoot||(e?d("_transforms",e.f,e.e):a("_transforms")),H?.buildBoot)try{Ut=H.buildBoot(y,H.TRANSFORMS??{},{shellOrigin:N,mount:on,shell:i,kept:Wt},e=>X.post({__frame_cap_telemetry:e},N))}catch{a("_transforms","install"),Ut=Ht(y,N,i)}else Ut=Ht(y,N,i);Wt=void 0,H?.buildBoot&&Z&&jt.has(Z)&&g("_transforms",Z);let me=Ut;me.brokerGen=_;try{C&&(me.readPhoto=C)}catch{}try{H?.installAnchorMirror?.(i)}catch{}pe.forEach((e,t)=>{let[n,r]=j[t];if(e.status!=="fulfilled")d(n,r,e.reason);else{jt.has(r)&&g(n,r);try{e.value?.install?.(me)}catch{a(n,"install")}}});let U=y.capWants===!0,he=y.usable,ge=e=>!!b()&&Zt(he,e)&&!ne.includes(e);U&&(Qt=(e,t)=>{let n=b();if(!n)return t;if(!t.nulled)return t.want!==n&&S(e,t),t;if(n===t.ver&&(t.sent||!ge(e)))return t;let r=$t();return $.set(e,r),S(e,r),r}),tn(x,U?(e,t)=>b()!==x||ge(e)?S(e,t):en(t,x):void 0),ae(),await fe})}else ft&&(sn(),st(ft,yt,Vt,{settle:tn,mount:on}))})();</script><!-- /frame-runtime -->
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>악보 플레이어</title>
+<meta name="claude:search" content="PDF나 사진으로 된 악보를 올리면 Claude가 음표를 읽어 MIDI로 바꾸고 브라우저에서 바로 연주해 주는 앱입니다. 어두운 피아노 롤 위로 파트별 색 음표가 흐르고, 올린 악보 위에 지금 연주 중인 마디와 위치가 실시간으로 표시되며, 재생·정지·빠르기 조절과 파트별 악기 선택, MIDI 파일 저장을 할 수 있습니다. 악보 인식(OMR), 악보를 MIDI로 변환, 시트 뮤직 플레이어라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./css2" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101015);--ink:light-dark(#15151a,#ecebf2);--mut:light-dark(#5d5d6a,#a3a2b3);--line:light-dark(#e3e2ea,#2a2a35);--card:light-dark(#f5f4f8,#191920);--stage:#14141b;--acc:#ff5a4e;--acc2:#3fb6ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Gowun Batang",serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:22px;margin-bottom:10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 18px}
+header p{margin:8px 0 0;color:var(--mut);max-width:62ch}
+button,select,input{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
+button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font-size:16px}
+.stage{background:var(--stage);color:#ecebf2}
+.stage .wrap{padding-top:18px;padding-bottom:18px}
+#roll{display:block;width:100%;height:clamp(240px,42vh,420px);border-radius:12px;background:#0d0d12;cursor:pointer;touch-action:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.bar button{background:#22222c;border-color:#33333f;color:#ecebf2}
+.bar button.pri{background:var(--acc);border-color:var(--acc)}
+#play{min-width:110px}
+#seek{flex:1 1 240px;accent-color:var(--acc);height:44px}
+.time{font-variant-numeric:tabular-nums;color:#a3a2b3;font-size:14px;min-width:96px}
+.tempo{display:flex;align-items:center;gap:8px;font-size:14px;color:#c9c8d6}
+.tempo input{width:120px;accent-color:var(--acc2)}
+#songTitle{font-size:15px;color:#c9c8d6;margin:0 0 10px}
+.score{padding-top:24px}
+.scorehead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.scorehead h2{margin:0 6px 0 0}
+.scorehead label{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+#pgLabel{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.scorebox{max-height:78vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sheet{position:relative;max-width:900px;margin:0 auto}
+.sheet img{display:block;width:100%;height:auto}
+#det div{position:absolute;outline:2px dashed #ff9f43;outline-offset:-2px;pointer-events:none;font:700 12px/1 "Noto Sans KR",sans-serif;color:#c25e00;padding:2px 3px}
+#det{display:none}.sheet.dbg #det{display:block}
+#boxes div{position:absolute;cursor:pointer;border-radius:3px}
+#boxes div:hover{background:rgba(255,90,78,.1)}
+#hl{position:absolute;display:none;background:rgba(63,182,255,.2);outline:2px solid #3fb6ff;border-radius:3px;pointer-events:none}
+#ph{position:absolute;display:none;width:3px;margin-left:-1px;background:#ff5a4e;border-radius:2px;pointer-events:none;box-shadow:0 0 6px rgba(255,90,78,.7)}
+main{padding:28px 0 60px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;cursor:pointer;background:var(--card)}
+.drop.over{border-color:var(--acc);background:light-dark(#fff1f0,#2a1616)}
+.drop strong{display:block;font-size:18px}
+.drop span{color:var(--mut);font-size:14px}
+#file{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;font-size:14px;color:var(--mut)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.pg{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);font-size:13px}
+.pg img{display:block;width:100%;aspect-ratio:.72;object-fit:cover;object-position:top;background:#fff}
+.pg div{padding:6px 8px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.pg .st{color:var(--mut)}
+.pg.ok .st{color:#1f9d55}.pg.err .st{color:var(--acc)}.pg.run .st{color:var(--acc2)}
+.pg button{min-height:30px;padding:0 8px;font-size:12px}
+#status{margin:4px 0 0;font-size:15px;color:var(--ink);white-space:pre-wrap}
+#status:not(:empty){padding:10px 14px;border-radius:10px;background:var(--card);border-left:4px solid var(--acc2)}
+.parts{display:grid;gap:8px}
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.sw{width:14px;height:14px;border-radius:4px;flex:none}
+.part .nm{flex:1 1 120px;font-weight:500}
+.part label{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#warn{display:none;padding:12px 14px;border-radius:10px;background:light-dark(#fff1f0,#2a1616);color:var(--ink);margin-bottom:14px;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-new-gr-c-s-check-loaded="14.1356.0" data-gr-ext-installed="">
+<header class="wrap">
+  <h1>악보 플레이어</h1>
+  <p>PDF 악보를 넣으면 Claude가 음표를 읽어 MIDI로 바꾸고, 악보 위에 지금 연주하는 곳을 짚어 가며 들려줍니다.</p>
+</header>
+
+<section class="stage">
+  <div class="wrap">
+    <p id="songTitle">예시 곡 (직접 만든 짧은 선율)</p>
+    <canvas id="roll" aria-label="피아노 롤: 클릭하면 그 위치로 이동" width="1220" height="556"></canvas>
+    <div class="bar">
+      <button id="play" class="pri">▶ 재생</button>
+      <button id="stop">■ 처음으로</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <span class="time" id="time">0:00 / 0:20</span>
+      <label class="tempo">빠르기 <input id="rate" type="range" min="40" max="200" value="100" aria-label="빠르기 퍼센트"><span id="bpm">96 BPM</span></label>
+    </div>
+    <div class="bar">
+      <button id="beepBtn" type="button">소리 테스트</button>
+      <button id="altBtn" type="button">다른 방식으로 재생</button>
+      <span class="time" id="adiag">소리가 안 나면 소리 테스트를 눌러 보세요</span>
+    </div>
+    <audio id="altAudio" controls="" hidden="" style="width:100%;margin-top:10px"></audio>
+  </div>
+</section>
+
+<section class="wrap score" id="scoreSec" hidden="">
+  <div class="scorehead">
+    <h2>악보</h2>
+    <span id="pgLabel"></span>
+    <button id="pgPrev" type="button">◀ 이전 쪽</button>
+    <button id="pgNext" type="button">다음 쪽 ▶</button>
+    <label><input type="checkbox" id="follow" checked=""> 연주 따라가기</label>
+    <label><input type="checkbox" id="showDet"> 인식된 마디 보기</label>
+  </div>
+  <p class="note" id="detInfo" style="margin:0 0 10px"></p>
+  <div class="scorebox" id="scoreBox">
+    <div class="sheet" id="sheet">
+      <img id="sheetImg" alt="올린 악보">
+      <div id="det"></div>
+      <div id="boxes"></div>
+      <div id="hl"></div>
+      <div id="ph"></div>
+    </div>
+  </div>
+  <p class="note" id="scoreNote">악보에서 원하는 곳을 누르면 거기부터 연주해요. 마디 위치는 악보 이미지에서 오선과 마디선을 찾아 맞추지만, 스캔이 기울었거나 흐리면 어긋날 수 있어요. 그럴 땐 악보를 다시 올려 변환해 주세요.</p>
+</section>
+
+<main class="wrap">
+  <section>
+    <h2>악보 넣기</h2>
+    <div id="warn" style="display: none;"></div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="악보 파일 고르기">
+      <strong>PDF 또는 악보 사진을 끌어다 놓기</strong>
+      <span>끌어다 놓기가 안 되면 아래 버튼으로 고르세요 · PDF, PNG, JPG</span>
+      <div style="margin-top:12px"><button id="pick" class="pri" type="button">파일 선택</button></div>
+    </div>
+    <input id="file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" multiple="">
+    <div class="opts">
+      <label>인식 품질
+        <select id="tier"><option value="complex">정밀 (느림)</option><option value="default">보통</option></select>
+      </label>
+      <label>변환할 쪽
+        <select id="maxPages"><option value="1">처음 1쪽</option><option value="2" selected="">처음 2쪽</option><option value="3">처음 3쪽</option><option value="5">처음 5쪽</option><option value="0">전체</option></select>
+      </label>
+      <button id="go" class="pri" disabled="">MIDI로 변환</button>
+      <button id="cancel" disabled="">중단</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="pages" id="pages"></div>
+  </section>
+
+  <section>
+    <h2>파트와 악기</h2>
+    <div class="parts" id="parts"><div class="part"><span class="sw" style="background: rgb(255, 90, 78);"></span><span class="nm">오른손</span><label>악기 <select id="instr-0" aria-label="오른손 악기"><option value="piano">피아노</option><option value="organ">오르간</option><option value="strings">현악</option><option value="violin">바이올린</option><option value="viola">비올라</option><option value="cello">첼로</option><option value="dbass">콘트라베이스</option><option value="flute">플루트</option><option value="clarinet">클라리넷</option><option value="oboe">오보에</option><option value="sax">색소폰</option><option value="trumpet">트럼펫</option><option value="horn">호른</option><option value="trombone">트롬본</option><option value="voice">노래(합창)</option><option value="guitar">기타</option><option value="bass">베이스</option></select></label><label><input type="checkbox" id="mute-0"> 소리 켜기</label></div><div class="part"><span class="sw" style="background: rgb(63, 182, 255);"></span><span class="nm">왼손</span><label>악기 <select id="instr-1" aria-label="왼손 악기"><option value="piano">피아노</option><option value="organ">오르간</option><option value="strings">현악</option><option value="violin">바이올린</option><option value="viola">비올라</option><option value="cello">첼로</option><option value="dbass">콘트라베이스</option><option value="flute">플루트</option><option value="clarinet">클라리넷</option><option value="oboe">오보에</option><option value="sax">색소폰</option><option value="trumpet">트럼펫</option><option value="horn">호른</option><option value="trombone">트롬본</option><option value="voice">노래(합창)</option><option value="guitar">기타</option><option value="bass">베이스</option></select></label><label><input type="checkbox" id="mute-1"> 소리 켜기</label></div></div>
+    <div class="actions">
+      <button id="midi">MIDI 파일 저장 (.zip)</button>
+      <button id="copy">음표 데이터 복사 (JSON)</button>
+    </div>
+    <p class="note">악보 인식은 Claude가 이미지를 읽어서 하므로, 복잡한 피아노곡이나 흐린 스캔에서는 틀린 음이 생길 수 있어요. 반복 기호는 적힌 그대로 한 번만 연주합니다. 소리는 브라우저 내장 신시사이저라 실제 악기와는 다르고, 저장한 MIDI 파일을 다른 프로그램에서 열면 그 프로그램의 악기 소리로 들립니다.</p>
+  </section>
+</main>
+
+<script src="./pdf.min.js.다운로드"></script>
+<script src="./pdf.worker.min.js.다운로드"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const COLORS = ['#ff5a4e','#3fb6ff','#ffd23f','#7be08a','#c58bff','#ff9f43','#4ee0d0','#ff7ab8'];
+const INSTR = [
+  {id:'piano',  name:'피아노',  gm:0},
+  {id:'organ',  name:'오르간',  gm:19},
+  {id:'strings',name:'현악',    gm:48},
+  {id:'violin', name:'바이올린', gm:40},
+  {id:'viola',  name:'비올라',  gm:41},
+  {id:'cello',  name:'첼로',    gm:42},
+  {id:'dbass',  name:'콘트라베이스', gm:43},
+  {id:'flute',  name:'플루트',  gm:73},
+  {id:'clarinet',name:'클라리넷', gm:71},
+  {id:'oboe',   name:'오보에',  gm:68},
+  {id:'sax',    name:'색소폰',  gm:65},
+  {id:'trumpet',name:'트럼펫',  gm:56},
+  {id:'horn',   name:'호른',    gm:60},
+  {id:'trombone',name:'트롬본', gm:57},
+  {id:'voice',  name:'노래(합창)', gm:52},
+  {id:'guitar', name:'기타',    gm:24},
+  {id:'bass',   name:'베이스',  gm:32},
+];
+// pick a default instrument from the part name Claude read off the score (English, Italian, German, French or Korean)
+function guessInstr(name){
+  const n = String(name || '').toLowerCase();
+  const T = [
+    [/violoncell|cello|첼로|vc\.?$/, 'cello'],
+    [/contrabass|double ?bass|kontrabass|contrebasse|콘트라|더블 ?베이스|cb\.?$/, 'dbass'],
+    [/viola|bratsche|비올라|vla\.?$/, 'viola'],
+    [/violin|violino|geige|violon\b|바이올린|vn\.?|vln/, 'violin'],
+    [/string|archi|현악/, 'strings'],
+    [/piccolo|flute|flauto|flöte|플루트|플룻|fl\.?$/, 'flute'],
+    [/clarinet|clarinetto|klarinette|클라리넷|cl\.?$/, 'clarinet'],
+    [/oboe|hautbois|오보에|ob\.?$|bassoon|fagott|바순/, 'oboe'],
+    [/sax|색소폰/, 'sax'],
+    [/trumpet|tromba|trompete|cornet|트럼펫|코넷|tpt/, 'trumpet'],
+    [/horn|corno|호른/, 'horn'],
+    [/trombone|posaune|tuba|트롬본|튜바/, 'trombone'],
+    [/soprano|alto|tenor|baritone|voice|vocal|choir|chorus|sing|노래|성악|합창|소프라노|테너/, 'voice'],
+    [/organ|오르간/, 'organ'],
+    [/guitar|기타/, 'guitar'],
+    [/bass|베이스/, 'bass'],
+  ];
+  for (const [re, id] of T) if (re.test(n)) return id;
+  return 'piano';
+}
+
+// ---------- song state ----------
+// song = {title, bpm, parts:[{name, instr, mute}], notes:[{p, m, s, d}]}  (s,d in quarter beats; p = part index; m = midi)
+let song = null;
+let pages = []; // {name, blob, url, status, result}
+
+function demoSong(){
+  // 작은 예시 곡 (직접 만든 짧은 선율)
+  const mel = [[67,0,1],[69,1,1],[71,2,1],[74,3,1],[72,4,1.5],[71,5.5,.5],[69,6,2],
+               [67,8,1],[64,9,1],[66,10,1],[67,11,1],[69,12,3],[71,15,1],
+               [72,16,1],[71,17,1],[69,18,1],[67,19,1],[66,20,1.5],[64,21.5,.5],[62,22,2],
+               [67,24,1],[71,25,1],[69,26,1],[66,27,1],[67,28,4]];
+  const bass = [[43,0,4],[48,4,4],[40,8,4],[45,12,4],[48,16,4],[38,20,4],[43,24,2],[38,26,2],[43,28,4]];
+  const notes = mel.map(([m,s,d])=>({p:0,m,s,d})).concat(bass.map(([m,s,d])=>({p:1,m,s,d})));
+  return {title:'예시 곡 (직접 만든 짧은 선율)', bpm:96, demo:true,
+    parts:[{name:'오른손',instr:'piano',mute:false},{name:'왼손',instr:'piano',mute:false}], notes};
+}
+
+// ---------- audio ----------
+let ctx = null, master = null;
+let playing = false, t0 = 0, beat0 = 0, schedTimer = null, nextIdx = 0, voices = [];
+const rate = () => +$('rate').value / 100;
+const bps = () => song ? song.bpm * rate() / 60 : 2;
+const endBeat = () => song && song.notes.length ? Math.max(...song.notes.map(n=>n.s+n.d)) : 0;
+let posBeat = 0;
+
+function ensureCtx(){
+  if (!ctx){
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 3;
+    master = ctx.createGain(); master.gain.value = 1;
+    master.connect(comp); comp.connect(ctx.destination);
+  }
+  // unlock: resume and play one silent sample inside the user's gesture (needed on iPhone/Safari)
+  try { ctx.resume(); } catch(e){}
+  try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch(e){}
+}
+// unlock audio on the first touch or click anywhere in the page
+addEventListener('pointerdown', () => { try { ensureCtx(); } catch(e){} }, {capture: true, once: true});
+function audioCheck(){
+  setTimeout(() => {
+    if (!playing || !ctx) return;
+    if (ctx.state !== 'running'){
+      ctx.resume();
+      $('songTitle').textContent = '브라우저가 소리를 막고 있어요. 재생 버튼을 한 번 더 눌러 주세요. (휴대폰이면 무음 모드와 볼륨도 확인해 주세요)';
+    }
+  }, 600);
+}
+const hz = m => 440 * 2 ** ((m-69)/12);
+
+function voice(instr, m, when, dur, vel, ac = ctx, dest = master){
+  const f = hz(m), g = ac.createGain(), out = [];
+  const peak = .32 * vel, end = when + dur;
+  const osc = (type, mul, gain, det=0) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = type; o.frequency.value = f*mul; o.detune.value = det; og.gain.value = gain; o.connect(og); og.connect(g); out.push(o); return o; };
+  let rel = .12, filt = null;
+  g.gain.setValueAtTime(0, when);
+  if (instr==='organ'){ osc('sine',1,.6); osc('sine',2,.3); osc('sine',3,.15); g.gain.linearRampToValueAtTime(peak*.8, when+.02); g.gain.setValueAtTime(peak*.8, end); rel=.06; }
+  else if (instr==='strings'){ osc('sawtooth',1,.35,-6); osc('sawtooth',1,.35,6); g.gain.linearRampToValueAtTime(peak*.7, when+Math.min(.18,dur*.5)); g.gain.setValueAtTime(peak*.7, end); rel=.25; filt=2400; }
+  else if (instr==='violin' || instr==='viola' || instr==='cello' || instr==='dbass'){
+    // bowed string: two slightly detuned saws, slow bow attack, vibrato that sets in after the start
+    const b = {violin:[3600,.06], viola:[2600,.07], cello:[1800,.08], dbass:[1100,.1]}[instr];
+    const o1 = osc('sawtooth',1,.45,-4), o2 = osc('sawtooth',1,.3,5);
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(f * .006, when + .25);
+    lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); out.push(lfo);
+    g.gain.linearRampToValueAtTime(peak*.75, when+Math.min(b[1]*1.5, dur*.5)); g.gain.setValueAtTime(peak*.7, end); rel=.18; filt=b[0];
+  }
+  else if (instr==='clarinet'){ osc('square',1,.35); osc('sine',1,.5); g.gain.linearRampToValueAtTime(peak*.8, when+.04); g.gain.setValueAtTime(peak*.75, end); rel=.08; filt=2200; }
+  else if (instr==='oboe'){ osc('sawtooth',1,.35); osc('square',2,.08); g.gain.linearRampToValueAtTime(peak*.7, when+.03); g.gain.setValueAtTime(peak*.65, end); rel=.07; filt=3200; }
+  else if (instr==='sax'){ osc('sawtooth',1,.45); osc('square',1,.15); g.gain.linearRampToValueAtTime(peak*.8, when+.04); g.gain.setValueAtTime(peak*.7, end); rel=.1; filt=2500; }
+  else if (instr==='trumpet'){ osc('sawtooth',1,.55); g.gain.linearRampToValueAtTime(peak*.85, when+.03); g.gain.setValueAtTime(peak*.75, end); rel=.08; filt=3500; }
+  else if (instr==='horn'){ osc('sawtooth',1,.35); osc('sine',1,.4); g.gain.linearRampToValueAtTime(peak*.75, when+.08); g.gain.setValueAtTime(peak*.7, end); rel=.15; filt=1300; }
+  else if (instr==='trombone'){ osc('sawtooth',1,.5); g.gain.linearRampToValueAtTime(peak*.8, when+.05); g.gain.setValueAtTime(peak*.7, end); rel=.12; filt=1700; }
+  else if (instr==='voice'){ osc('sawtooth',1,.2,-5); osc('sawtooth',1,.2,5); osc('sine',1,.4); g.gain.linearRampToValueAtTime(peak*.7, when+.12); g.gain.setValueAtTime(peak*.65, end); rel=.2; filt=1500; }
+  else if (instr==='flute'){ osc('sine',1,.9); osc('triangle',2,.08); g.gain.linearRampToValueAtTime(peak*.9, when+.06); g.gain.setValueAtTime(peak*.85, end); rel=.1; }
+  else if (instr==='guitar'){ osc('triangle',1,.7); osc('sawtooth',1,.15); g.gain.linearRampToValueAtTime(peak, when+.004); g.gain.exponentialRampToValueAtTime(peak*.02, when+Math.max(dur,1.2)); rel=.08; filt=3000; }
+  else if (instr==='bass'){ osc('triangle',1,.8); osc('sine',.5,.4); g.gain.linearRampToValueAtTime(peak*1.2, when+.01); g.gain.exponentialRampToValueAtTime(peak*.4, when+.6); rel=.08; filt=900; }
+  else { // piano-like
+    osc('triangle',1,.65); osc('sine',2,.2); osc('sine',3,.06);
+    g.gain.linearRampToValueAtTime(peak, when+.005);
+    g.gain.exponentialRampToValueAtTime(peak*.35, when+.35);
+    g.gain.exponentialRampToValueAtTime(peak*.08, when+Math.max(dur, .5)+1.5);
+    rel=.18; filt = 1800 + (m-40)*40;
+  }
+  const stopAt = (instr==='guitar' ? Math.max(end, when+.05) : end);
+  g.gain.cancelAndHoldAtTime ? g.gain.cancelAndHoldAtTime(stopAt) : g.gain.setValueAtTime(g.gain.value, stopAt);
+  g.gain.exponentialRampToValueAtTime(.0001, stopAt + rel);
+  let node = g;
+  if (filt){ const lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = Math.max(400,filt); g.connect(lp); node = lp; }
+  node.connect(dest);
+  out.forEach(o => { o.start(when); o.stop(stopAt + rel + .05); });
+  if (ac === ctx) voices.push({out, endT: stopAt + rel + .1});
+}
+
+// ---------- alternative playback: render the song to a WAV file and play it with an <audio> player ----------
+let alt = null; // {bps} while the audio player holds a rendered song
+const altEl = () => $('altAudio');
+function curBeat(){
+  if (alt) return altEl().currentTime * alt.bps;
+  return playing ? beat0 + (ctx.currentTime - t0) * bps() : posBeat;
+}
+function wav(buf){
+  const ch = buf.getChannelData(0), n = ch.length, out = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+  out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, buf.sampleRate, true);
+  out.setUint32(28, buf.sampleRate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+  w(36, 'data'); out.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++){ const v = Math.max(-1, Math.min(1, ch[i])); out.setInt16(44 + i * 2, v * 32767, true); }
+  return new Blob([out], {type: 'audio/wav'});
+}
+async function renderAlt(){
+  if (!song || !song.notes.length) return;
+  stopPlay();
+  const b = bps(), sr = 32000, secs = endBeat() / b + 2.5;
+  const btn = $('altBtn'); btn.disabled = true; btn.textContent = '오디오 만드는 중…';
+  try {
+    const off = new OfflineAudioContext(1, Math.ceil(secs * sr), sr);
+    const comp = off.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+    const m = off.createGain(); m.gain.value = 1; m.connect(comp); comp.connect(off.destination);
+    for (const n of song.notes){
+      const part = song.parts[n.p];
+      if (!part || part.mute) continue;
+      voice(part.instr, n.m, n.s / b + .05, Math.max(.05, n.d / b * .97), n.v ?? .8, off, m);
+    }
+    const buf = await off.startRendering();
+    const el = altEl();
+    if (el.src) URL.revokeObjectURL(el.src);
+    el.src = URL.createObjectURL(wav(buf));
+    el.currentTime = Math.max(0, posBeat / b);
+    el.hidden = false; alt = {bps: b};
+    $('adiag').textContent = '아래 플레이어의 ▶를 누르세요';
+    try { await el.play(); $('adiag').textContent = '오디오 파일로 재생 중'; } catch(e){}
+  } catch(e){ $('adiag').textContent = '오디오를 만들지 못했어요: ' + (e && e.message || e); }
+  btn.disabled = false; btn.textContent = '다른 방식으로 재생';
+}
+function leaveAlt(){ if (!alt) return; posBeat = curBeat(); const el = altEl(); el.pause(); el.hidden = true; alt = null; }
+function beep(){
+  try {
+    ensureCtx();
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + .02;
+    o.frequency.value = 660; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .55);
+    setTimeout(() => { $('adiag').textContent = `소리 장치: ${ctx.state === 'running' ? '켜짐' : '막힘 (' + ctx.state + ')'} · ${ctx.sampleRate}Hz`; }, 300);
+  } catch(e){ $('adiag').textContent = '소리 장치를 쓸 수 없어요: ' + (e && e.message || e); }
+}
+
+function schedule(){
+  if (!playing) return;
+  const now = ctx.currentTime, horizon = now + .35, b = bps();
+  const notes = song.notes;
+  while (nextIdx < notes.length){
+    const n = notes[nextIdx];
+    const when = t0 + (n.s - beat0) / b;
+    if (when > horizon) break;
+    nextIdx++;
+    const part = song.parts[n.p];
+    if (!part || part.mute || when < now - .05) continue;
+    voice(part.instr, n.m, Math.max(when, now), Math.max(.05, n.d / b * .97), n.v ?? .8);
+  }
+  voices = voices.filter(v => v.endT > now);
+  if (curBeat() >= endBeat() + .5){ stopPlay(); posBeat = 0; }
+}
+
+function startPlay(){
+  if (!song || !song.notes.length) return;
+  ensureCtx();
+  audioCheck();
+  if (posBeat >= endBeat()) posBeat = 0;
+  beat0 = posBeat; t0 = ctx.currentTime + .05;
+  nextIdx = song.notes.findIndex(n => n.s >= beat0 - 1e-6); if (nextIdx < 0) nextIdx = song.notes.length;
+  playing = true;
+  schedTimer = setInterval(schedule, 40); schedule();
+  $('play').textContent = '❚❚ 일시정지';
+}
+function silence(){ voices.forEach(v => v.out.forEach(o => { try{ o.stop(); }catch(e){} })); voices = []; }
+function stopPlay(){
+  if (playing) posBeat = curBeat();
+  playing = false; clearInterval(schedTimer); silence();
+  $('play').textContent = '▶ 재생';
+}
+function seekTo(b){
+  if (alt){ altEl().currentTime = Math.max(0, Math.min(b, endBeat())) / alt.bps; return; }
+  const was = playing; stopPlay();
+  posBeat = Math.max(0, Math.min(b, endBeat()));
+  if (was) startPlay();
+}
+
+// ---------- piano roll ----------
+const roll = $('roll'), g2 = roll.getContext('2d');
+function fmt(sec){ sec = Math.max(0, sec|0); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
+function draw(){
+  const dpr = devicePixelRatio || 1, W = roll.clientWidth, H = roll.clientHeight;
+  if (roll.width !== W*dpr || roll.height !== H*dpr){ roll.width = W*dpr; roll.height = H*dpr; }
+  g2.setTransform(dpr,0,0,dpr,0,0);
+  g2.fillStyle = '#0d0d12'; g2.fillRect(0,0,W,H);
+  const cb = song ? curBeat() : 0;
+  if (song && song.notes.length){
+    const ms = song.notes.map(n=>n.m);
+    let lo = Math.min(...ms) - 2, hi = Math.max(...ms) + 2;
+    if (hi - lo < 24){ const c = (hi+lo)/2; lo = c-12; hi = c+12; }
+    const rowH = H / (hi - lo + 1);
+    const pxb = Math.max(24, W / 18);
+    const px = W * .25;
+    const x = b => px + (b - cb) * pxb;
+    // black-key lanes
+    for (let m = Math.floor(lo); m <= hi; m++){
+      if ([1,3,6,8,10].includes(((m%12)+12)%12)){ g2.fillStyle = 'rgba(255,255,255,.025)'; g2.fillRect(0, H-(m-lo+1)*rowH, W, rowH); }
+      if (((m%12)+12)%12 === 0){ g2.fillStyle = 'rgba(255,255,255,.35)'; g2.font = '11px "Noto Sans KR",sans-serif'; g2.fillText('C'+(Math.floor(m/12)-1), 6, H-(m-lo)*rowH-2); }
+    }
+    // beat grid (bars if known)
+    const bl = song.barLen || 4;
+    for (let b = Math.floor(cb - px/pxb); b < cb + (W-px)/pxb + 1; b++){
+      if (b < 0) continue;
+      const isBar = Math.abs(b/bl - Math.round(b/bl)) < 1e-6;
+      g2.fillStyle = isBar ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.04)';
+      g2.fillRect(Math.round(x(b)), 0, 1, H);
+    }
+    for (const n of song.notes){
+      const x0 = x(n.s), x1 = x(n.s+n.d);
+      if (x1 < 0 || x0 > W) continue;
+      const part = song.parts[n.p] || {};
+      const on = cb >= n.s && cb < n.s + n.d && playing;
+      g2.globalAlpha = part.mute ? .18 : (on ? 1 : .82);
+      g2.fillStyle = COLORS[n.p % COLORS.length];
+      const y = H - (n.m - lo + 1) * rowH;
+      const h = Math.max(3, rowH - 1.5);
+      g2.beginPath(); g2.roundRect ? g2.roundRect(x0+.5, y+.5, Math.max(3, x1-x0-1.5), h, Math.min(4,h/2)) : g2.rect(x0, y, x1-x0, h); g2.fill();
+      if (on){ g2.globalAlpha = .35; g2.fillStyle = '#fff'; g2.fillRect(x0, y, Math.max(3,x1-x0-1.5), h); }
+    }
+    g2.globalAlpha = 1;
+    g2.fillStyle = '#fff'; g2.fillRect(px-1, 0, 2, H);
+  } else {
+    g2.fillStyle = 'rgba(255,255,255,.4)'; g2.font = '15px "Noto Sans KR",sans-serif'; g2.textAlign = 'center';
+    g2.fillText('악보를 넣으면 여기에 음표가 흐릅니다', W/2, H/2); g2.textAlign = 'start';
+  }
+  const eb = endBeat(), b = bps();
+  if (!$('seek').matches(':active')) $('seek').value = eb ? Math.round(Math.min(1, cb/eb)*1000) : 0;
+  $('time').textContent = fmt(cb/b) + ' / ' + fmt(eb/b);
+  updateScore(cb);
+  requestAnimationFrame(draw);
+}
+
+// ---------- score view with live position ----------
+let shownPg = -1, lastM = null;
+const scorePages = () => song && song.measures ? [...new Set(song.measures.map(m => m.pg))].filter(pg => pages[pg]) : [];
+function pct(el, b, w = true){ el.style.left = b[0]/10 + '%'; el.style.top = b[1]/10 + '%'; if (w) el.style.width = (b[2]-b[0])/10 + '%'; el.style.height = (b[3]-b[1])/10 + '%'; }
+function showPage(pg){
+  if (pg === shownPg || !pages[pg]) return;
+  shownPg = pg; lastM = null;
+  $('sheetImg').src = pages[pg].url;
+  const box = $('boxes'); box.textContent = '';
+  song.measures.forEach((m, i) => {
+    if (m.pg !== pg || !m.box) return;
+    const d = document.createElement('div'); pct(d, m.box);
+    d.title = (i+1) + '마디 · 누른 곳부터 연주'; d.onclick = e => {
+      // play from the tapped spot: how far across the measure box the tap was
+      const r = d.getBoundingClientRect(), f = r.width > 0 ? Math.max(0, Math.min(.98, (e.clientX - r.left) / r.width)) : 0;
+      seekTo(m.s + f * (m.len || 0));
+      if (alt){ if (altEl().paused) altEl().play().catch(() => {}); } else if (!playing) $('play').click();
+    };
+    box.appendChild(d);
+  });
+  const list = scorePages(), k = list.indexOf(pg);
+  $('pgLabel').textContent = `${k+1} / ${list.length}쪽`;
+  $('pgPrev').disabled = k <= 0; $('pgNext').disabled = k >= list.length - 1;
+  $('hl').style.display = $('ph').style.display = 'none';
+  // what the barline detector found on this page, for checking
+  const det = $('det'); det.textContent = '';
+  const lay = pages[pg].layout, nClaude = song.measures.filter(m => m.pg === pg).length; // includes boxes Claude marked empty
+  let n = 0;
+  if (lay) lay.systems.forEach(sy => sy.measures.forEach(([a, b]) => {
+    const d = document.createElement('div'); pct(d, [a, sy.y0, b, sy.y1]); d.textContent = ++n; det.appendChild(d);
+  }));
+  $('detInfo').textContent = lay
+    ? `이 쪽에서 찾은 마디: ${lay.systems.length}줄 ${n}마디 · Claude가 읽은 마디: ${nClaude}마디` + (n === nClaude ? ' (일치해서 찾은 위치를 그대로 써요)' : ' (개수가 달라서 위치가 어긋날 수 있어요)')
+    : `이 쪽에서는 오선·마디선을 찾지 못해서 Claude가 어림한 위치를 써요 · Claude가 읽은 마디: ${nClaude}마디`;
+}
+$('showDet').onchange = () => $('sheet').classList.toggle('dbg', $('showDet').checked);
+function updateScore(cb){
+  const list = scorePages();
+  $('scoreSec').hidden = !list.length;
+  if (!list.length) return;
+  if (shownPg < 0 || !list.includes(shownPg)) showPage(list[0]);
+  let m = null;
+  for (const x of song.measures){ if (x.s <= cb + 1e-6) m = x; else break; }
+  if (!m || cb > m.s + m.len) m = null;
+  if (m && playing && $('follow').checked) showPage(m.pg);
+  const hl = $('hl'), ph = $('ph');
+  if (!m || m.pg !== shownPg || !m.box){ hl.style.display = ph.style.display = 'none'; return; }
+  if (m !== lastM){
+    lastM = m; pct(hl, m.box); hl.style.display = 'block';
+    if (playing && $('follow').checked){
+      const sb = $('scoreBox'), r = hl.getBoundingClientRect(), br = sb.getBoundingClientRect();
+      if (r.top < br.top + 10 || r.bottom > br.bottom - 10) sb.scrollTo({top: sb.scrollTop + r.top - br.top - 40, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    }
+  }
+  const f = Math.max(0, Math.min(1, (cb - m.s) / m.len));
+  ph.style.left = (m.box[0] + (m.box[2]-m.box[0]) * f) / 10 + '%';
+  ph.style.top = m.box[1]/10 + '%'; ph.style.height = (m.box[3]-m.box[1])/10 + '%';
+  ph.style.display = 'block';
+}
+$('pgPrev').onclick = () => { const l = scorePages(), k = l.indexOf(shownPg); if (k > 0){ $('follow').checked = false; showPage(l[k-1]); } };
+$('pgNext').onclick = () => { const l = scorePages(), k = l.indexOf(shownPg); if (k < l.length-1){ $('follow').checked = false; showPage(l[k+1]); } };
+const ro = new ResizeObserver(()=>{}); ro.observe(roll);
+roll.addEventListener('pointerdown', e => {
+  if (!song) return;
+  const W = roll.clientWidth, pxb = Math.max(24, W/18), r = roll.getBoundingClientRect();
+  seekTo(curBeat() + (e.clientX - r.left - W*.25) / pxb);
+});
+
+// ---------- UI: song ----------
+function setSong(s){
+  stopPlay(); posBeat = 0;
+  leaveAlt();
+  song = s; shownPg = -1; lastM = null;
+  song.notes.sort((a,b)=>a.s-b.s || a.m-b.m);
+  $('songTitle').textContent = (song.title || '제목 없음') + (song.demo ? '' : ` · 음표 ${song.notes.length}개 · ${song.parts.length}개 파트`);
+  $('rate').value = 100; updBpm();
+  renderParts();
+  $('midi').disabled = $('copy').disabled = !song.notes.length;
+  saveHot();
+}
+function updBpm(){ $('bpm').textContent = song ? Math.round(song.bpm * rate()) + ' BPM' : ''; }
+function renderParts(){
+  const box = $('parts'); box.textContent = '';
+  if (!song) return;
+  song.parts.forEach((p,i) => {
+    const row = document.createElement('div'); row.className = 'part';
+    const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = COLORS[i%COLORS.length];
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name || ('파트 ' + (i+1));
+    const lab = document.createElement('label'); lab.textContent = '악기 ';
+    const sel = document.createElement('select'); sel.id = 'instr-' + i; sel.setAttribute('aria-label', nm.textContent + ' 악기');
+    INSTR.forEach(o => { const op = document.createElement('option'); op.value = o.id; op.textContent = o.name; sel.appendChild(op); });
+    sel.value = p.instr; sel.onchange = () => { p.instr = sel.value; saveHot(); };
+    lab.appendChild(sel);
+    const ml = document.createElement('label');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'mute-' + i; cb.checked = !p.mute;
+    cb.onchange = () => { p.mute = !cb.checked; saveHot(); };
+    ml.append(cb, ' 소리 켜기');
+    row.append(sw, nm, lab, ml); box.appendChild(row);
+  });
+}
+$('play').onclick = () => { leaveAlt(); if (playing) stopPlay(); else { $('follow').checked = true; startPlay(); } };
+$('beepBtn').onclick = beep;
+$('altBtn').onclick = () => { $('follow').checked = true; renderAlt(); };
+$('stop').onclick = () => { if (alt){ altEl().pause(); altEl().currentTime = 0; return; } stopPlay(); posBeat = 0; };
+$('seek').oninput = () => seekTo($('seek').value/1000 * endBeat());
+$('rate').oninput = () => { updBpm(); if (playing){ const b = curBeat(); stopPlay(); posBeat = b; startPlay(); } };
+addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)){ e.preventDefault(); $('play').click(); } });
+
+// ---------- MIDI export ----------
+function vlq(n){ const b = [n & 0x7f]; while ((n >>= 7)) b.unshift((n & 0x7f) | 0x80); return b; }
+function track(events){ // events: [{t, bytes}]
+  events.sort((a,b)=>a.t-b.t || a.o-b.o);
+  const d = []; let last = 0;
+  for (const e of events){ d.push(...vlq(e.t - last), ...e.bytes); last = e.t; }
+  d.push(0, 0xff, 0x2f, 0);
+  const len = d.length;
+  return [0x4d,0x54,0x72,0x6b, len>>>24&255, len>>>16&255, len>>>8&255, len&255, ...d];
+}
+const txt = s => Array.from(new TextEncoder().encode(s));
+function toMidi(s){
+  const PPQ = 480, tempo = Math.round(60000000 / (s.bpm * rate()));
+  const head = [0x4d,0x54,0x68,0x64,0,0,0,6,0,1,0,s.parts.length+1,PPQ>>8,PPQ&255];
+  const ts = s.time || [4,4];
+  const meta = [{t:0,o:0,bytes:[0xff,0x51,3,tempo>>16&255,tempo>>8&255,tempo&255]},
+                {t:0,o:0,bytes:[0xff,0x58,4,ts[0],Math.log2(ts[1])|0,24,8]}];
+  const name = txt(s.title || 'Score'); meta.push({t:0,o:0,bytes:[0xff,0x03,...vlq(name.length),...name]});
+  const tracks = [track(meta)];
+  s.parts.forEach((p,i) => {
+    const ch = i >= 9 ? (i+1) % 16 : i;
+    const nb = txt(p.name || ('Part '+(i+1)));
+    const ev = [{t:0,o:0,bytes:[0xff,0x03,...vlq(nb.length),...nb]},
+                {t:0,o:0,bytes:[0xc0|ch, (INSTR.find(x=>x.id===p.instr)||INSTR[0]).gm]}];
+    for (const n of s.notes) if (n.p === i){
+      const a = Math.round(n.s*PPQ), b = Math.max(a+1, Math.round((n.s+n.d)*PPQ));
+      const v = Math.round((n.v ?? .8) * 127);
+      ev.push({t:a,o:2,bytes:[0x90|ch,n.m,v]}, {t:b,o:1,bytes:[0x80|ch,n.m,0]});
+    }
+    tracks.push(track(ev));
+  });
+  return new Uint8Array([...head, ...tracks.flat()]);
+}
+// minimal store-only zip with one file
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zip(name, data){
+  let c = 0xffffffff; for (const b of data) c = CRC[(c ^ b) & 255] ^ (c >>> 8); c = (c ^ 0xffffffff) >>> 0;
+  const nm = new TextEncoder().encode(name), sz = data.length;
+  const u16 = v => [v & 255, v >>> 8 & 255], u32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
+  const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0)];
+  const local = [...u32(0x04034b50), ...common, ...nm];
+  const central = [...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0), ...nm];
+  const off = local.length + sz;
+  const end = [...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(1), ...u16(1), ...u32(central.length), ...u32(off), ...u16(0)];
+  const out = new Uint8Array(off + central.length + end.length);
+  out.set(local, 0); out.set(data, local.length); out.set(central, off); out.set(end, off + central.length);
+  return out;
+}
+let downloads = null;
+$('midi').onclick = async () => {
+  if (!song) return;
+  const data = toMidi(song);
+  const base = (song.title || 'score').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60) || 'score';
+  const filename = base + '.zip';
+  if (!downloads){ setStatus('이 화면에서는 파일 저장을 쓸 수 없어요. 대신 "음표 데이터 복사"를 써 주세요.'); return; }
+  try { await downloads.save({filename, data: new Blob([zip(base + '.mid', data)], {type:'application/zip'})}); setStatus(`저장했어요: ${filename} (압축을 풀면 ${base}.mid 파일이 들어 있어요)`); }
+  catch(e){ setStatus('저장하지 못했어요' + (e && e.message ? ': ' + e.message : '.')); }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(song)); setStatus('음표 데이터를 클립보드에 복사했어요.'); }
+  catch(e){ setStatus('복사하지 못했어요.'); }
+};
+
+// ---------- file input & PDF rendering ----------
+function setStatus(t){ $('status').textContent = t; }
+const drop = $('drop');
+drop.onclick = e => { if (e.target.id !== 'pick') $('file').click(); };
+$('pick').onclick = e => { e.stopPropagation(); $('file').click(); };
+drop.onkeydown = e => { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); $('file').click(); } };
+// accept a file dropped anywhere on the page, not only on the box
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+let dragDepth = 0;
+document.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; drop.classList.add('over'); });
+document.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+document.addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0){ dragDepth = 0; drop.classList.remove('over'); } });
+document.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; drop.classList.remove('over');
+  let files = [...(e.dataTransfer?.files || [])];
+  if (!files.length) files = [...(e.dataTransfer?.items || [])].filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
+  if (!files.length){ setStatus('놓은 것에서 파일을 찾지 못했어요. "파일 선택" 버튼으로 골라 주세요.'); return; }
+  loadFiles(files);
+});
+$('file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) loadFiles(f); };
+
+async function loadFiles(files){
+  pages.forEach(p => URL.revokeObjectURL(p.url));
+  pages = [];
+  renderPages();
+  setStatus('파일을 받았어요: ' + files.map(f => f.name).join(', ') + '\n읽는 중…');
+  try {
+    for (const f of files){
+      if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)){        if (!window.pdfjsLib) throw new Error('PDF 라이브러리를 불러오지 못했어요');
+        const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
+        for (let i = 1; i <= pdf.numPages; i++){
+          setStatus(`PDF 페이지를 그리는 중… ${i} / ${pdf.numPages}`);
+          const page = await pdf.getPage(i);
+          const vp1 = page.getViewport({scale:1});
+          const scale = Math.min(3, 2200 / Math.max(vp1.width, vp1.height));
+          const vp = page.getViewport({scale});
+          const c = document.createElement('canvas'); c.width = vp.width|0; c.height = vp.height|0;
+          const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,c.width,c.height);
+          await page.render({canvasContext: cx, viewport: vp}).promise;
+          const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+          addPage(`${f.name} · ${i}쪽`, blob, safeLayout(c));
+        }
+      } else if (/^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name)){
+        let lay = null;
+        try { const bm = await createImageBitmap(f); lay = safeLayout(bm); bm.close && bm.close(); } catch(e){}
+        addPage(f.name, f, lay);
+      } else {
+        setStatus(`${f.name}: PDF나 이미지 파일이 아니라서 건너뛰었어요.`);
+      }
+    }
+    setStatus(pages.length ? `${pages.length}개 페이지 준비됨. "MIDI로 변환"을 누르세요.` : '읽을 수 있는 PDF나 이미지가 없어요.');
+  } catch(e){ setStatus('파일을 읽지 못했어요: ' + (e.message || e)); }
+  $('go').disabled = !pages.length || busy;
+}
+function addPage(name, blob, layout){ pages.push({name, blob, url: URL.createObjectURL(blob), status:'대기', result:null, layout}); renderPages(); }
+
+// ---------- find staff systems and barlines in the page image ----------
+// Returns {systems:[{y0,y1,measures:[[x0,x1],...]}]} in thousandths of width/height, or null.
+function safeLayout(src){ try { return analyzeLayout(src); } catch(e){ console.warn('layout', e); return null; } }
+function analyzeLayout(src){
+  const W = Math.min(1600, src.width), H = Math.round(src.height * W / src.width);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', {willReadFrequently: true});
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); cx.drawImage(src, 0, 0, W, H);
+  const px = cx.getImageData(0, 0, W, H).data;
+  const dark = new Uint8Array(W * H);
+  for (let i = 0, j = 0; j < dark.length; i += 4, j++) dark[j] = (px[i]*.3 + px[i+1]*.59 + px[i+2]*.11) < 185 ? 1 : 0;
+  const D = (x, y) => dark[y * W + x];
+
+  // 1. staff-line rows: rows with long horizontal dark coverage
+  // a pixel counts if it or the one above/below is dark, so slightly tilted scans still give long rows;
+  // a low threshold keeps short (indented or last) systems; the even-5-line test below filters text and beams
+  const rows = [];
+  for (let y = 0; y < H; y++){ let n = 0; for (let x = 0; x < W; x++) n += (dark[y*W + x] || (y > 0 && dark[(y-1)*W + x]) || (y + 1 < H && dark[(y+1)*W + x])) ? 1 : 0; rows.push(n); }
+  const TH = W * .15;
+  const lines = [];
+  for (let y = 0; y < H; y++){
+    if (rows[y] < TH) continue;
+    let y2 = y; while (y2 + 1 < H && rows[y2+1] >= TH) y2++;
+    lines.push({y: (y + y2) / 2, t: y2 - y + 1}); y = y2;
+  }
+  // 2. group into 5-line staves with even spacing
+  const staves = [];
+  for (let i = 0; i + 4 < lines.length; ){
+    const g = lines.slice(i, i + 5), sp = (g[4].y - g[0].y) / 4;
+    const even = sp > 3 && g.every((l, k) => Math.abs(l.y - (g[0].y + k * sp)) < Math.max(1.5, sp * .25));
+    if (even){ staves.push({top: g[0].y, bot: g[4].y, s: sp, rowsY: g.map(l => Math.round(l.y))}); i += 5; } else i++;
+  }
+  if (!staves.length) return null;
+  // horizontal extent of each staff
+  for (const st of staves){
+    let l = W, r = 0;
+    for (let x = 0; x < W; x++){ let k = 0; for (const y of st.rowsY){ let hit = 0; for (let d = -2; d <= 2 && !hit; d++) if (y + d >= 0 && y + d < H) hit = D(x, y + d); k += hit; } if (k >= 4){ l = Math.min(l, x); r = Math.max(r, x); } }
+    st.l = l; st.r = r;
+  }
+  // a thin line drawn between two pixel columns shows up half in each: count a pixel as dark if it or its right neighbour is
+  const colFrac = (x, y0, y1) => { let n = 0, t = 0; for (let y = Math.max(0, Math.round(y0)); y <= Math.min(H - 1, Math.round(y1)); y++){ n += (D(x, y) || (x + 1 < W && D(x + 1, y))) ? 1 : 0; t++; } return t ? n / t : 0; };
+  // 3. barline candidates per staff: thin columns that are dark from top line to bottom line and clear on both sides
+  for (const st of staves){
+    const cand = [];
+    for (let x = Math.max(0, st.l - 2); x <= Math.min(W - 1, st.r + 2); x++) if (colFrac(x, st.top, st.bot) > .92) cand.push(x);
+    const groups = [];
+    for (const x of cand){ const g = groups[groups.length - 1]; if (g && x - g[1] <= 1) g[1] = x; else groups.push([x, x]); }
+    st.bars = groups.filter(([a, b]) => {
+      if (b - a + 1 > st.s * .8) return false; // too wide: a note cluster or beam, not a barline
+      // the space around a barline (between the staff lines) should be mostly empty: rejects stems with noteheads
+      let n = 0, t = 0;
+      const lineRow = new Set(); st.rowsY.forEach(y => { for (let d = -1; d <= 1; d++) lineRow.add(y + d); });
+      for (let x = Math.round(a - st.s); x <= Math.round(b + st.s); x++){
+        if (x >= a - 1 && x <= b + 1) continue;
+        if (x < 0 || x >= W) continue;
+        for (let y = Math.round(st.top); y <= Math.round(st.bot); y++){ if (lineRow.has(y)) continue; n += D(x, y); t++; }
+      }
+      return t && n / t < .12;
+    }).map(([a, b]) => (a + b) / 2);
+  }
+  // 4. join staves that are connected by a vertical line (piano grand staff, ensemble systems)
+  const systems = [];
+  for (let i = 0; i < staves.length; i++){
+    const st = staves[i], prev = systems[systems.length - 1];
+    if (prev){
+      const up = prev.staves[prev.staves.length - 1];
+      const gap = st.top - up.bot, s = up.s, tol = Math.max(2, s * .4);
+      // a line, bracket or brace across the gap, at a barline or at/just left of the staff start
+      const xs = [...up.bars];
+      for (let x = Math.round(Math.min(up.l, st.l) - s * 2.5); x <= Math.max(up.l, st.l) + 2; x++) xs.push(x);
+      const connected = xs.some(x => [-1, 0, 1].some(d => x + d >= 0 && x + d < W && colFrac(Math.round(x + d), up.bot, st.top) > .9));
+      // piano music engraved without a joining line: close together, same start, same barline positions
+      const sameBars = up.bars.length > 0 && up.bars.length === st.bars.length && up.bars.every((x, k) => Math.abs(x - st.bars[k]) <= tol);
+      const twin = gap < s * 7 && Math.abs(up.l - st.l) <= s && sameBars && prev.staves.length === 1;
+      const joined = gap < s * 14 && (connected || twin);
+      if (joined){ prev.staves.push(st); continue; }
+    }
+    systems.push({staves: [st]});
+  }
+  // 5. measures of each system: barlines common to all its staves
+  const out = [];
+  for (const sy of systems){
+    const s = sy.staves[0].s, tol = Math.max(2, s * .4);
+    const l = Math.min(...sy.staves.map(t => t.l)), r = Math.max(...sy.staves.map(t => t.r));
+    let bars = sy.staves[0].bars.filter(x => sy.staves.every(t => t.bars.some(y => Math.abs(y - x) <= tol)));
+    // merge double / final barlines
+    const merged = [];
+    for (const x of bars){ if (merged.length && x - merged[merged.length - 1] < s * 1.2) merged[merged.length - 1] = x; else merged.push(x); }
+    const edges = [l, ...merged.filter(x => x > l + s * 1.5 && x < r - s * 1.5), r];
+    const ms = [];
+    for (let k = 0; k + 1 < edges.length; k++) if (edges[k+1] - edges[k] > s * 2.5) ms.push([edges[k], edges[k+1]]);
+    if (!ms.length) continue;
+    const top = sy.staves[0].top - s * 1.2, bot = sy.staves[sy.staves.length - 1].bot + s * 1.2;
+    out.push({
+      y0: Math.max(0, Math.round(top / H * 1000)), y1: Math.min(1000, Math.round(bot / H * 1000)),
+      measures: ms.map(([a, b]) => [Math.round(a / W * 1000), Math.round(b / W * 1000)])
+    });
+  }
+  return out.length ? {systems: out} : null;
+}
+// Put Claude's measures for one page onto the detected measure boxes.
+// Draw the detected measures as thin numbered red boxes on a copy of the page, for Claude to read box by box.
+async function numberedImage(blob, layout){
+  const bm = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
+  const g = c.getContext('2d'); g.drawImage(bm, 0, 0); bm.close && bm.close();
+  const W = c.width, H = c.height, fs = Math.max(14, Math.round(W / 70));
+  g.lineWidth = Math.max(1.5, W / 900); g.font = `bold ${fs}px sans-serif`; g.textBaseline = 'bottom';
+  let n = 0;
+  for (const sy of layout.systems) for (const [a, b] of sy.measures){
+    n++;
+    const x0 = a / 1000 * W, x1 = b / 1000 * W, y0 = sy.y0 / 1000 * H, y1 = sy.y1 / 1000 * H;
+    g.strokeStyle = 'rgba(230,0,0,.75)'; g.strokeRect(x0 + 2, y0, x1 - x0 - 4, y1 - y0);
+    const label = String(n), tw = g.measureText(label).width;
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x0 + 3, y0 - fs - 2, tw + 6, fs + 2);
+    g.fillStyle = '#d00000'; g.fillText(label, x0 + 6, y0 - 1);
+  }
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+}
+// Put Claude's measures for one page onto the detected measure boxes.
+function snapMeasures(list, layout){
+  if (!layout) return;
+  const det = [];
+  layout.systems.forEach((sy, si) => sy.measures.forEach(([a, b]) => det.push({si, box: [a, sy.y0, b, sy.y1]})));
+  if (!det.length) return;
+  // Claude told us which numbered box each measure is in: use that directly;
+  // measures outside every box (a system the detector missed) keep Claude's own estimate
+  if (list.some(m => m.n != null)){
+    for (const m of list){
+      if (m.empty) continue;
+      if (m.n != null && m.n >= 1 && m.n <= det.length) m.box = det[m.n - 1].box;
+    }
+    return;
+  }
+  // older answers without box numbers: entry k belongs to box k when the counts agree
+  if (det.length === list.length){ list.forEach((m, i) => { if (!m.empty) m.box = det[i].box; }); return; }
+  list = list.filter(m => !m.empty);
+  if (det.length === list.length){ list.forEach((m, i) => m.box = det[i].box); return; }
+  // counts differ: use Claude's rough box to choose the system for each measure
+  const sysOf = m => {
+    const cy = (m.box[1] + m.box[3]) / 2;
+    let best = 0, bd = Infinity;
+    layout.systems.forEach((sy, si) => { const d = cy < sy.y0 ? sy.y0 - cy : cy > sy.y1 ? cy - sy.y1 : 0; if (d < bd){ bd = d; best = si; } });
+    return best;
+  };
+  const groups = layout.systems.map(() => []);
+  for (const m of list) if (m.box) groups[sysOf(m)].push(m);
+  // systems where the counts agree: assign in reading order
+  const done = new Set();
+  groups.forEach((g, si) => {
+    const dm = det.filter(d => d.si === si);
+    if (g.length && g.length === dm.length){ g.forEach((m, k) => { m.box = dm[k].box; done.add(m); }); }
+  });
+  // the rest: the detected measure in that system that overlaps Claude's box most
+  for (const m of list){
+    if (!m.box || done.has(m)) continue;
+    const best = sysOf(m);
+    let pick = null, po = -1;
+    for (const d of det) if (d.si === best){
+      const o = Math.min(m.box[2], d.box[2]) - Math.max(m.box[0], d.box[0]);
+      if (o > po){ po = o; pick = d; }
+    }
+    if (pick && po > 0) m.box = pick.box;
+    else { const sy = layout.systems[best]; m.box = [m.box[0], sy.y0, m.box[2], sy.y1]; }
+  }
+}
+function renderPages(){
+  const box = $('pages'); box.textContent = '';
+  pages.forEach((p,i) => {
+    const d = document.createElement('div');
+    d.className = 'pg' + ({'완료':' ok','오류':' err','인식 중':' run'}[p.status.split(' ')[0]] || '');
+    const img = document.createElement('img'); img.src = p.url; img.alt = p.name;
+    const meta = document.createElement('div');
+    const st = document.createElement('span'); st.className = 'st'; st.textContent = `${i+1}쪽 · ${p.status}`;
+    meta.appendChild(st);
+    if (p.status.startsWith('오류') && !busy){
+      const rb = document.createElement('button'); rb.textContent = '다시'; rb.onclick = () => convert([i]); meta.appendChild(rb);
+    }
+    d.append(img, meta); box.appendChild(d);
+  });
+}
+
+// ---------- recognition with Claude ----------
+let sample = null, busy = false, abort = null;
+const PROMPT = ctx => `You are an expert music engraver doing optical music recognition. Transcribe the sheet music in the image into JSON so it can be played back as MIDI.
+
+Rules:
+- Read every staff system on the page, top to bottom, left to right. Measures continue across systems.
+- Give each staff (or each distinct instrument line) its own part. For piano grand staff use two parts: right hand (treble) and left hand (bass).
+- Apply the clef, key signature, and accidentals (accidentals last until the end of the measure; ties carry them). Output the final sounding MIDI note number (middle C = 60). For transposing instruments, output concert pitch only if the score is clearly a transposing part; otherwise output written pitch.
+- Tied notes become one note with the combined duration. Rests produce no notes. Chords are several notes with the same start.
+- Times are in quarter-note units: start is measured from the beginning of that measure, dur is the length. A dotted half = 3, eighth = 0.5, triplet eighth = 0.3333.
+- Grace notes and ornaments: skip them. Repeats and voltas: transcribe as written, once.
+- Name each part after the instrument printed at the start of its staff, in English (e.g. "Violin", "Cello", "Flute", "Soprano"); for piano use "Piano right hand" and "Piano left hand". If no instrument is printed, judge from the clef and range, or use "Piano".
+- If the first measure is a pickup (anacrusis), set "len" on it to its actual length in quarter notes.
+- If the tempo is written as a number use it; otherwise estimate from the tempo word (e.g. Andante 76, Allegro 132) or use 100.
+- For every measure give "box":[x0,y0,x1,y1], where the measure sits on the image, in thousandths of the image width (x) and height (y), integers 0-1000. x0 = its left barline (or the start of the first note after the clef and key signature for the first measure of a system), x1 = its right barline, y0 = the top line of the system's top staff, y1 = the bottom line of the system's bottom staff. Measures in the same system share y0 and y1.
+${ctx}
+Return ONLY this JSON, no prose, no code fence:
+{"title":"piece title or empty","tempo":100,"time":[4,4],"parts":["Right hand","Left hand"],
+ "measures":[{"len":4,"box":[95,140,330,265],"notes":[[part,midi,start,dur],...]}, ...]}
+Use compact arrays exactly as shown. "len" may be omitted when it equals the time signature length. Include a "time" key inside a measure only when the time signature changes there.`;
+
+function parseJSON(t){
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error('응답에서 JSON을 찾지 못했어요');
+  return JSON.parse(t.slice(a, b+1));
+}
+
+async function convert(only){
+  if (busy || !pages.length) return;
+  if (!sample){
+    const go = $('go');
+    go.disabled = true; go.textContent = 'Claude 연결 중…';
+    setStatus('Claude에 연결하는 중… (처음에는 사용 허락 창이 뜰 수 있어요)');
+    const t1 = setTimeout(() => setStatus('아직 Claude 응답을 기다리는 중이에요. 최대 1분쯤 걸릴 수 있어요…'), 8000);
+    const timeout = new Promise(r => setTimeout(() => r('timeout'), 75000));
+    const res = await Promise.race([connectSample(), timeout]);
+    clearTimeout(t1);
+    go.disabled = false; go.textContent = 'MIDI로 변환';
+    if (res === 'timeout'){ setStatus('Claude가 1분 넘게 응답하지 않아요. 이 페이지를 claude.ai 웹사이트(브라우저)에서 열어 다시 시도해 주세요.'); return; }
+    if (!sample){ setStatus(sampleReason || 'Claude에 연결하지 못했어요.'); warn(sampleReason); return; }
+  }
+  $('go').textContent = '변환 중…';
+  busy = true; abort = new AbortController();
+  $('go').disabled = true; $('cancel').disabled = false;
+  const limit = +$('maxPages').value || pages.length;
+  const idxs = only || pages.map((_,i)=>i).slice(0, limit);
+  for (const i of idxs){ pages[i].status = '대기'; pages[i].result = null; }
+  if (!only) pages.forEach((p, i) => { if (i >= limit){ p.status = '건너뜀'; p.result = null; } });
+  renderPages();
+  try {
+    for (const i of idxs){
+      const prev = pages.slice(0,i).reverse().find(p => p.result);
+      let ctxLine = prev ? `This is a continuation page. Previous page used: time ${JSON.stringify(prev.result.time)}, tempo ${prev.result.tempo}, parts ${JSON.stringify(prev.result.parts)}. Keep the same part order and names if the instruments are the same.` : '';
+      const lay = pages[i].layout;
+      let img = pages[i].blob;
+      const nBoxes = lay ? lay.systems.reduce((a, s) => a + s.measures.length, 0) : 0;
+      if (lay){
+        try { img = await numberedImage(pages[i].blob, lay); } catch(e){ img = pages[i].blob; }
+        ctxLine += `\nThe image has ${nBoxes} thin red boxes drawn on it, numbered 1 to ${nBoxes}. They were placed automatically and are meant to mark one measure each, but the detector can miss things: a whole system (line of music) may have no boxes, or one box may hold two measures.
+Transcribe EVERY measure on the page in reading order (top system to bottom system, left to right). Never skip a system, even if it has no red boxes.
+Give every entry in "measures" a field "n": the number of the red box that measure is in, or null if it is not inside any red box.
+If one box really holds two or more measures, return a single entry for that box whose "len" is their total length. If a box contains no music at all, return {"n":k,"len":0,"notes":[]} for it.`;
+      }
+      pages[i].status = '인식 중'; renderPages();
+      setStatus(`${i+1}쪽을 읽는 중… (한 쪽에 30초~2분쯤 걸려요)`);
+      const st = document.querySelectorAll('.pg .st')[i];
+      const r = await sample(PROMPT(ctxLine), {
+        images: [img], modelTier: $('tier').value, signal: abort.signal,
+        onText: ({text}) => { const m = (text.match(/"notes"/g)||[]).length; if (st) st.textContent = `${i+1}쪽 · 인식 중 · ${m}마디`; }
+      });
+      try {
+        const j = parseJSON(r.text);
+        if (!Array.isArray(j.measures)) throw new Error('마디 정보가 없어요');
+        pages[i].result = j; pages[i].status = `완료 ${j.measures.length}마디`;
+      } catch(e){ pages[i].status = '오류'; pages[i].result = null; setStatus(`${i+1}쪽 결과를 해석하지 못했어요: ${e.message}${r.truncated ? ' (응답이 잘렸어요. 페이지를 나눠서 올려 보세요)' : ''}`); }
+      renderPages();
+      build();
+    }
+    const n = pages.filter(p=>p.result).length;
+    setStatus(n ? `${n}개 페이지를 변환했어요. ▶ 재생을 눌러 들어 보세요.` : '변환된 페이지가 없어요.');
+  } catch(e){
+    if (e && e.name === 'AbortError' || abort.signal.aborted) setStatus('중단했어요.');
+    else if (e && e.code === 'not_granted') { setStatus(e.message || 'Claude 사용 허락이 없어 변환할 수 없어요.'); }
+    else if (e && e.code === 'rate_limited') setStatus('잠시 사용량 한도에 걸렸어요. 조금 뒤에 "다시"를 눌러 주세요.');
+    else setStatus('변환 중 문제가 생겼어요: ' + (e && e.message || e));
+    pages.forEach(p => { if (p.status === '인식 중' || p.status.startsWith('인식 중')) p.status = '오류'; });
+  } finally {
+    busy = false; $('go').disabled = !pages.length; $('go').textContent = 'MIDI로 변환'; $('cancel').disabled = true; renderPages();
+  }
+}
+$('go').onclick = () => convert();
+$('cancel').onclick = () => abort && abort.abort();
+
+// merge page results into one song
+function build(){
+  const done = pages.filter(p => p.result);
+  if (!done.length) return;
+  const partNames = [], notes = [], measures = [];
+  let beat = 0, time = done[0].result.time || [4,4], title = '', tempo = done[0].result.tempo || 100;
+  const okBox = b => {
+    if (!Array.isArray(b) || b.length !== 4) return null;
+    const v = b.map(x => Math.max(0, Math.min(1000, Number(x))));
+    return v.every(isFinite) && v[2] > v[0] && v[3] > v[1] ? v : null;
+  };
+  for (const p of done){
+    const r = p.result, pg = pages.indexOf(p);
+    if (!title && r.title) title = r.title;
+    if (Array.isArray(r.time)) time = r.time;
+    const map = (r.parts || []).map((nm, k) => {
+      const name = typeof nm === 'string' ? nm : (nm && nm.name) || ('파트 ' + (k+1));
+      let idx = partNames.indexOf(name);
+      if (idx < 0){ idx = partNames.length; partNames.push(name); }
+      return idx;
+    });
+    for (const m of r.measures){
+      if (Array.isArray(m.time)) time = m.time;
+      const def = time[0] * 4 / time[1];
+      const boxNo = Number.isInteger(m.n) ? m.n : null;
+      if (m.len === 0 && !(m.notes && m.notes.length)){ measures.push({pg, s: beat, len: 0, box: null, empty: true, n: boxNo}); continue; }
+      let len = +m.len > 0 ? +m.len : def;
+      let maxEnd = 0;
+      for (const n of (m.notes || [])){
+        if (!Array.isArray(n) || n.length < 4) continue;
+        let [pi, midi, s, d] = n.map(Number);
+        if (!isFinite(midi) || !isFinite(s) || !(d > 0)) continue;
+        if (map[pi] === undefined){ while (map.length <= pi){ partNames.push('파트 ' + (partNames.length+1)); map.push(partNames.length-1); } }
+        midi = Math.max(0, Math.min(127, Math.round(midi)));
+        notes.push({p: map[pi], m: midi, s: beat + s, d});
+        maxEnd = Math.max(maxEnd, s + d);
+      }
+      // guard against measures shorter than their contents
+      if (maxEnd > len + .25 && !(+m.len > 0)) len = Math.max(len, maxEnd);
+      measures.push({pg, s: beat, len, box: okBox(m.box), n: boxNo});
+      beat += len;
+    }
+    snapMeasures(measures.filter(x => x.pg === pg), p.layout);
+  }
+  const old = song && !song.demo ? song.parts : [];
+  const parts = partNames.map((name, i) => ({name, instr: guessInstr(name), mute: old[i]?.mute || false}));
+  setSong({title: title || (pages[0]?.name.split(' · ')[0].replace(/\.pdf$/i,'') ?? '악보'), bpm: tempo, time, barLen: time[0]*4/time[1], parts, notes, measures});
+}
+
+// ---------- persistence across reloads ----------
+function saveHot(){ try { window.claude?.hot?.snapshot(() => ({song: song && !song.demo ? song : null})); } catch(e){} }
+function start(d){ setSong(d && d.song ? d.song : demoSong()); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+requestAnimationFrame(draw);
+
+// ---------- capabilities ----------
+// Connect to Claude lazily; never leave the button silently disabled.
+let samplePromise = null, sampleReason = '';
+function warn(t){ $('warn').style.display = t ? 'block' : 'none'; $('warn').textContent = t || ''; }
+function connectSample(){
+  if (sample) return Promise.resolve(sample);
+  if (samplePromise) return samplePromise;
+  samplePromise = (async () => {
+    try {
+      if (!window.claude?.use){ sampleReason = '이 화면에서는 Claude에 연결할 수 없어요. claude.ai에서 이 페이지를 열어 주세요.'; return null; }
+      const s = await window.claude.use('sample');
+      if (!s){ sampleReason = 'Claude 연결이 허용되지 않았거나 응답이 없어요. 페이지를 새로고침한 뒤 다시 눌러 보세요.'; return null; }
+      let lim = {};
+      try { lim = (await s.limits()) || {}; } catch(e){}
+      if (lim.images === false){ sampleReason = '이 화면에서는 Claude에게 이미지를 보낼 수 없어서 악보 인식을 할 수 없어요.'; return null; }
+      sample = s; sampleReason = ''; warn('');
+      return s;
+    } catch(e){ sampleReason = 'Claude 연결 중 문제가 생겼어요: ' + (e && e.message || e); return null; }
+    finally { if (!sample) samplePromise = null; } // allow retry on next click
+  })();
+  return samplePromise;
+}
+connectSample().then(s => { if (!s && sampleReason) warn(sampleReason); });
+(async () => { try { downloads = await window.claude?.use?.('downloads'); } catch(e){} })();
+}
+</script>
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"><template shadowrootmode="open"><style>
+      div.grammarly-desktop-integration {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+        -moz-user-select: none;
+        -webkit-user-select: none;
+        -ms-user-select:none;
+        user-select:none;
+      }
+
+      div.grammarly-desktop-integration:before {
+        content: attr(data-content);
+      }
+
+      @media print {
+        :host {
+          display: none !important;
+        }
+      }
+    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>

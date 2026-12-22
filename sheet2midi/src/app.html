@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF 악보 → MIDI 변환·연주</title>
+<meta name="claude:search" content="PDF 악보를 올리면 브라우저에서 오선과 음표를 인식해 MIDI로 바꾸고 바로 연주해 주는 도구입니다. 템포와 전조를 조절하고 인식된 음표를 클릭해 끄거나 켤 수 있으며, 피아노 롤과 악보 위 음표 표시가 함께 보입니다. 밝은 배경의 도구형 페이지이며 악보 변환기, sheet music to MIDI, OMR 같은 이름으로도 부를 수 있습니다.">
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --mute:#777; --acc:#2b6cb0; --line:#ddd; --bar:72px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-padding-bottom: calc(var(--bar) + 24px); }
+  body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:var(--bg); color:var(--ink); padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + 12px); }
+  header { padding:10px 14px; background:#1f2937; color:#fff; }
+  header h1 { margin:0; font-size:16px; }
+  header p { margin:3px 0 0; font-size:11px; color:#cbd5e0; }
+  main { max-width:960px; margin:0 auto; padding:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+  details.card > summary { font-size:14px; font-weight:600; cursor:pointer; padding:2px 0; list-style:none; }
+  details.card > summary::before { content:"▸ "; color:var(--mute); }
+  details.card[open] > summary::before { content:"▾ "; }
+  label { display:block; font-size:12px; color:var(--mute); margin:10px 0 3px; }
+  select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:16px; background:#fff; }
+  input[type=range] { width:100%; height:32px; }
+  button { padding:0 16px; min-height:46px; border:0; border-radius:10px; background:var(--acc); color:#fff; font-size:16px; cursor:pointer; touch-action:manipulation; }
+  button.sec { background:#e2e8f0; color:#222; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  #drop { border:2px dashed #a0aec0; border-radius:12px; padding:22px 10px; text-align:center; color:var(--mute); cursor:pointer; font-size:15px; }
+  #drop.over { border-color:var(--acc); background:#ebf4ff; }
+  #status { font-size:12px; color:var(--mute); margin-top:8px; min-height:16px; white-space:pre-line; }
+  #stat { font-size:12px; color:#444; margin-top:6px; white-space:pre-line; }
+  #roll { width:100%; height:84px; background:#fafafa; border:1px solid var(--line); border-radius:8px; display:block; }
+  #viewer { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:8px; }
+  #pages { display:flex; flex-direction:column; gap:12px; width:100%; }
+  .pagewrap { position:relative; overflow:hidden; background:#fff; border:1px solid var(--line); box-shadow:0 1px 4px rgba(0,0,0,.1); flex:none; width:100%; }
+  .pagewrap canvas { display:block; width:100%; height:auto; max-width:none; }
+  .pagewrap svg { position:absolute; left:0; top:0; width:100%; height:100%; }
+  .nh { cursor:pointer; }
+  .warn { fill:rgba(229,62,62,.10); stroke:#e53e3e; stroke-width:3; stroke-dasharray:10 6; pointer-events:none; }
+  svg.editing { cursor:crosshair; }
+  .editrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .editrow select{flex:1;margin:0}
+  #editbtn.on{background:#c53030}
+  .nh circle { fill:rgba(43,108,176,.22); stroke:#2b6cb0; stroke-width:2; }
+  .nh.off circle { fill:rgba(200,0,0,.08); stroke:#c53030; stroke-dasharray:4 3; }
+  .nh.on circle { fill:rgba(47,133,90,.75); stroke:#22663f; stroke-width:4; }
+  .nh.tiedn circle { stroke-dasharray:2 3; }
+  rect.rest { fill:rgba(128,128,128,.12); stroke:#888; stroke-dasharray:4 3; stroke-width:2; }
+  text.restl { font-size:18px; fill:#555; paint-order:stroke; stroke:#fff; stroke-width:4px; }
+  .nh text { font-size:22px; fill:#1a365d; paint-order:stroke; stroke:#fff; stroke-width:4px; pointer-events:none; }
+  .cur-band { fill:rgba(229,62,62,.10); }
+  .cur-line { stroke:#e53e3e; stroke-width:6; stroke-linecap:round; }
+  .hint { font-size:12px; color:var(--mute); line-height:1.6; margin-top:8px; }
+  /* 하단 고정 플레이어 */
+  #bar { position:fixed; left:0; right:0; bottom:0; z-index:10; background:#1f2937; color:#fff; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -2px 10px rgba(0,0,0,.25); }
+  #barin { max-width:960px; margin:0 auto; display:grid; grid-template-columns:auto 1fr auto; gap:8px 10px; align-items:center; }
+  #bar button { min-height:44px; min-width:44px; padding:0 12px; font-size:18px; }
+  #bar button.sec { background:#374151; color:#fff; }
+  #bar .tempo { grid-column:1 / -1; display:flex; align-items:center; gap:8px; font-size:12px; color:#cbd5e0; }
+  #bar .tempo input { flex:1; }
+  #bar .btns { display:flex; gap:6px; }
+  #time { font-size:12px; color:#cbd5e0; text-align:center; min-width:64px; }
+  @media (min-width: 700px) { #bar button { font-size:15px; } }
+.partrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.partrow select{flex:1;margin:0}
+.pdot{width:10px;height:10px;border-radius:50%}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎼 PDF 악보 → MIDI 변환·연주</h1>
+  <p>PDF를 올리면 악보를 분석해 MIDI로 만들고 연주합니다. 파일은 외부로 전송되지 않아요.</p>
+</header>
+<main>
+  <div class="card">
+    <div id="drop">📄 PDF 악보 선택 (눌러서 고르기 / 끌어놓기)<input id="file" type="file" accept="application/pdf" hidden></div>
+    <div id="status"></div>
+  </div>
+
+  <details class="card" id="setcard">
+    <summary>악보 설정 (자동 감지 · 필요할 때만 바꾸세요)</summary>
+    <label>음자리표</label>
+    <select id="clef">
+      <option value="auto">자동 감지 (권장)</option>
+      <option value="treble">높은음자리표 (모든 단)</option>
+      <option value="bass">낮은음자리표 (모든 단)</option>
+      <option value="grand">피아노 대보표 (위=높은음, 아래=낮은음)</option>
+    </select>
+    <label>조표 (Key)</label>
+    <select id="key"><option value="auto">자동 감지 (권장)</option></select>
+    <label>박자 (자동 = 마디 안 음표 길이로 계산)</label>
+    <select id="ts"><option value="auto">자동 감지</option><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option><option value="3.5">7/8</option></select>
+    <label>전조 (반음): <b id="trv">0</b></label>
+    <input id="tr" type="range" min="-12" max="12" value="0">
+    <div class="row" style="margin-top:12px"><button id="analyze" disabled>다시 분석</button></div>
+  </details>
+
+  <div class="card">
+    <canvas id="roll" width="1000" height="84"></canvas>
+    <div id="stat"></div>
+    <div id="parts"></div>
+    <div class="editrow"><button id="editbtn">✏️ 빠진 음표 추가</button><select id="addlen"><option value="0.25">16분음표</option><option value="0.5">8분음표</option><option value="1" selected>4분음표</option><option value="2">2분음표</option><option value="4">온음표</option></select></div>
+    <div class="hint" id="edithint" style="display:none;margin-top:6px">켜 둔 채로 악보의 오선 위 빈 곳을 누르면 그 높이·위치에 음표가 추가됩니다. 이미 있는 음표를 누르면 빼거나 다시 켭니다. 붉은 점선 칸은 박자가 안 맞는(음표가 빠졌을 수 있는) 마디입니다.</div>
+  </div>
+
+  <div id="viewer"><div id="pages"></div></div>
+
+  <details class="card" style="margin-top:10px">
+    <summary>안내 · 인식 범위</summary>
+    <div class="hint">
+      <b>인식하는 것</b><br>
+      오선·음자리표(높은음/낮은음/알토/테너, 자동)·조표(자동)·마디선, 음표 길이(온~16분음표, 점음표), 화음, 쉼표, 임시표(♯♭♮, 마디 안에서 유지), 붙임줄, 셋잇단음표, 대보표·여러 단 시스템, 기울어진 스캔본(자동 보정).<br><br>
+      <b>인식하지 못하는 것</b><br>
+      한 오선 안의 여러 성부, 꾸밈음·장식음, 도돌이표 같은 반복 기호, 강약·발상 기호, 5·6·7잇단음표, 손글씨 악보.<br><br>
+      <b>팁</b><br>
+      · 파란 원 = 인식된 음표(눌러서 끄기/켜기), 점선 상자 = 쉼표.<br>
+      · 연주 중에는 빨간 선이 지금 위치를 따라가고, 연주되는 음표는 초록색으로 켜져요.<br>
+      · 악보가 작게 보이면 아래 🔍＋ 버튼으로 확대하고 좌우로 밀어 보세요.<br>
+      · 결과가 어긋나면 설정에서 음자리표·조표·박자를 직접 고르고 다시 분석하세요.
+    </div>
+  </details>
+</main>
+
+<div id="bar">
+  <div id="barin">
+    <div class="btns"><button id="play" disabled aria-label="연주">▶</button><button id="stop" class="sec" disabled aria-label="정지">■</button></div>
+    <div id="time">0:00 / 0:00</div>
+    <div class="btns"><button id="zout" class="sec" aria-label="축소">🔍−</button><button id="zin" class="sec" aria-label="확대">🔍＋</button><button id="dl" class="sec" disabled aria-label="MIDI 저장">⬇</button></div>
+    <div class="tempo"><span>템포 <b id="bpmv">100</b></span><input id="bpm" type="range" min="40" max="220" value="100"></div>
+  </div>
+</div>
+
+<script>/*PDFJS*/</script>
+<script>/*PDFWORKER*/</script>
+<script>
+"use strict";
+// ───────────────── 상수 ─────────────────
+const RENDER_SCALE = 4;
+const STEP_SEMI = [0,2,4,5,7,9,11];
+const LETTERS = "CDEFGAB";
+const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const SHARP_ORDER = [3,0,4,1,5,2,6];   // F C G D A E B (letter index)
+const FLAT_ORDER  = [6,2,5,1,4,0,3];   // B E A D G C F
+const KEYS = [["C 장조 / a 단조",0],["G (♯1)",1],["D (♯2)",2],["A (♯3)",3],["E (♯4)",4],["B (♯5)",5],["F♯ (♯6)",6],["C♯ (♯7)",7],
+              ["F (♭1)",-1],["B♭ (♭2)",-2],["E♭ (♭3)",-3],["A♭ (♭4)",-4],["D♭ (♭5)",-5],["G♭ (♭6)",-6],["C♭ (♭7)",-7]];
+const $ = id => document.getElementById(id);
+KEYS.forEach(([n,v]) => { const o=document.createElement("option"); o.value=v; o.textContent=n; $("key").appendChild(o); });
+
+const S = { pdf:null, pages:[], notes:[], playing:false, ctx:null, timers:[], t0:0, dur:0 };
+
+// ───────────────── PDF 로드/렌더 ─────────────────
+const drop = $("drop"), fileIn = $("file");
+drop.onclick = () => fileIn.click();
+fileIn.onchange = () => fileIn.files[0] && loadFile(fileIn.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); const f=e.dataTransfer.files[0]; f && loadFile(f); };
+
+function status(t){ $("status").textContent = t; }
+
+async function loadFile(file) {
+  stopPlay();
+  status("PDF 읽는 중…");
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  S.pdf = pdf; S.pages = []; S.notes = []; S.skewed = []; S.instSet = {}; S.autoZoom = true; S.scrolled = false; S.fileName = file.name.replace(/\.pdf$/i,"");
+  $("pages").innerHTML = "";
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const vp = page.getViewport({ scale: RENDER_SCALE });
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const c2 = cv.getContext("2d", { willReadFrequently: true });
+    c2.fillStyle = "#fff"; c2.fillRect(0,0,cv.width,cv.height);
+    await page.render({ canvasContext: c2, viewport: vp }).promise;
+    const fixed = deskew(cv);
+    if (fixed.ang) { c2.fillStyle = "#fff"; c2.fillRect(0,0,cv.width,cv.height); c2.drawImage(fixed.cv, 0, 0); S.skewed = (S.skewed||[]).concat(fixed.ang.toFixed(2)); }
+    const wrap = document.createElement("div"); wrap.className = "pagewrap";
+    wrap.appendChild(cv);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox", `0 0 ${cv.width} ${cv.height}`);
+    svg.setAttribute("preserveAspectRatio","none");
+    wrap.appendChild(svg);
+    $("pages").appendChild(wrap);
+    S.pages.push({ canvas: cv, svg, w: cv.width, h: cv.height });
+  }
+  setZoom(S.zoom);
+  status(`${file.name}\n${pdf.numPages}쪽 로드 완료. 분석을 시작합니다…`);
+  $("analyze").disabled = false;
+  await analyze();
+}
+
+// ───────────────── OMR ─────────────────
+function otsu(hist, total) {
+  let sum=0; for (let i=0;i<256;i++) sum += i*hist[i];
+  let wB=0, sumB=0, best=0, thr=128;
+  for (let i=0;i<256;i++) {
+    wB += hist[i]; if (!wB) continue;
+    const wF = total - wB; if (!wF) break;
+    sumB += i*hist[i];
+    const mB = sumB/wB, mF = (sum-sumB)/wF, v = wB*wF*(mB-mF)*(mB-mF);
+    if (v > best) { best = v; thr = i; }
+  }
+  return thr;
+}
+function binarize(cv) {
+  const { width:w, height:h } = cv;
+  const d = cv.getContext("2d").getImageData(0,0,w,h).data;
+  const g = new Uint8Array(w*h), hist = new Int32Array(256);
+  for (let i=0, j=0; j<g.length; i+=4, j++) { g[j] = (d[i]*299 + d[i+1]*587 + d[i+2]*114) / 1000; hist[g[j]]++; }
+  // 깨끗한 PDF는 175, 스캔본(회색 배경·옅은 잉크)은 Otsu 값을 따라간다
+  const thr = Math.max(130, Math.min(190, otsu(hist, g.length) + 35));
+  const b = new Uint8Array(w*h);
+  for (let j=0;j<b.length;j++) b[j] = g[j] < thr ? 1 : 0;
+  return { b, w, h };
+}
+
+// 기울어진 스캔본 바로잡기: 오선이 가장 선명하게 가로로 모이는 각도를 찾는다
+function estimateSkew(cv) {
+  const f = Math.max(1, Math.round(cv.width/1400));
+  const w = Math.floor(cv.width/f), h = Math.floor(cv.height/f);
+  const t = document.createElement("canvas"); t.width = w; t.height = h;
+  const tc = t.getContext("2d", { willReadFrequently:true });
+  tc.fillStyle="#fff"; tc.fillRect(0,0,w,h); tc.drawImage(cv, 0,0,w,h);
+  const d = tc.getImageData(0,0,w,h).data;
+  const hist = new Int32Array(256);
+  for (let i=0;i<d.length;i+=4) hist[(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0]++;
+  const thr = Math.max(130, Math.min(190, otsu(hist, w*h) + 35));
+  const xs=[], ys=[];
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++) { const i=(y*w+x)*4; if ((d[i]*299+d[i+1]*587+d[i+2]*114)/1000 < thr) { xs.push(x); ys.push(y); } }
+  if (xs.length < 500) return 0;
+  const score = th => {
+    const c=Math.cos(th), sn=Math.sin(th), bins = new Int32Array(h*2+w*2+8), off = w+h;
+    for (let i=0;i<xs.length;i++) bins[Math.round(ys[i]*c - xs[i]*sn) + off]++;
+    let sc=0; for (let k=0;k<bins.length;k++) sc += bins[k]*bins[k]; return sc;
+  };
+  let best=0, bs=-1;
+  for (let a=-3; a<=3.0001; a+=0.15) { const sc = score(a*Math.PI/180); if (sc > bs) { bs=sc; best=a; } }
+  for (let a=best-0.15; a<=best+0.1501; a+=0.03) { const sc = score(a*Math.PI/180); if (sc > bs) { bs=sc; best=a; } }
+  if (score(0) >= bs*0.97) return 0;
+  return best;   // 도(degree). y' = y*cosθ - x*sinθ 가 일정해지는 각
+}
+function deskew(cv) {
+  const ang = estimateSkew(cv);
+  if (Math.abs(ang) < 0.12) return { cv, ang: 0 };
+  const o = document.createElement("canvas"); o.width = cv.width; o.height = cv.height;
+  const c = o.getContext("2d", { willReadFrequently:true });
+  c.fillStyle = "#fff"; c.fillRect(0,0,o.width,o.height);
+  c.translate(o.width/2, o.height/2); c.rotate(-ang*Math.PI/180); c.translate(-o.width/2, -o.height/2);
+  c.drawImage(cv, 0, 0);
+  return { cv: o, ang };
+}
+
+// 오선 검출: 행마다 가장 긴 가로 연속 구간 → 얇은 선만 골라 5줄씩 묶기
+function findStaves(img) {
+  const { b, w, h } = img;
+  const longest = new Int32Array(h), segX0 = new Int32Array(h);
+  for (let y=0; y<h; y++) {
+    const o=y*w; let best=0, bx=0, run=0, gap=0, sx=0;
+    for (let x=0;x<w;x++) {
+      if (b[o+x]) { if (!run) sx=x; run++; gap=0; if (run>best) { best=run; bx=sx; } }
+      else if (run && gap<4) { gap++; run++; }    // 잡음으로 4픽셀까지 끊긴 선은 이어 붙임
+      else { run=0; gap=0; }
+    }
+    longest[y]=best; segX0[y]=bx;
+  }
+  const minLen = Math.max(120, w*0.04);
+  const lines = [];   // {y, t}
+  for (let y=0; y<h; ) {
+    if (longest[y] >= minLen) {
+      let y2=y; while (y2<h && longest[y2] >= minLen*0.8) y2++;
+      // 오선 바로 옆에 보(beam) 등이 붙어 두꺼워졌으면, 가장 긴 구간(=오선)의 행만 남긴다
+      let mx=0, my=y; for (let k=y;k<y2;k++) if (longest[k] > mx) { mx = longest[k]; my = k; }
+      let a=my, e=my; while (a>y && longest[a-1] >= mx*0.85) a--; while (e<y2-1 && longest[e+1] >= mx*0.85) e++;
+      lines.push({ y:(a+e)/2, t:e-a+1, len:mx }); y=y2;
+    } else y++;
+  }
+  const maxT = Math.max(8, w/250);
+  const cand = lines.filter(l => l.t <= maxT);
+  const staves = [];
+  for (let i=0; i+4<cand.length; ) {
+    const sp = [1,2,3,4].map(k => cand[i+k].y - cand[i+k-1].y);
+    const mean = sp.reduce((a,c)=>a+c,0)/4;
+    if (mean >= 5 && sp.every(s => Math.abs(s-mean) <= mean*0.2)) {
+      const L = cand.slice(i,i+5);
+      staves.push({ lines: L.map(l=>l.y), d: mean, t: Math.max(1, Math.round(L.reduce((a,l)=>a+l.t,0)/5)) });
+      i += 5;
+    } else i++;
+  }
+  // 가로 범위: 다섯 줄 중 3줄 이상에 잉크가 있는 열의 가장 긴 구간 (잡음·미세한 기울기에 강함)
+  for (const st of staves) {
+    const inkCnt = new Uint8Array(w);
+    for (const ly of st.lines) {
+      const yc = Math.round(ly);
+      for (let x=0;x<w;x++) {
+        let hit = 0;
+        for (let k=-2;k<=2;k++) { const yy=yc+k; if (yy>=0 && yy<h && b[yy*w+x]) { hit=1; break; } }
+        inkCnt[x] += hit;
+      }
+    }
+    let best=0, bx=0, sx=-1, gap=0, lastOk=-1;
+    for (let x=0;x<w;x++) {
+      if (inkCnt[x] >= 3) { if (sx<0) sx=x; lastOk=x; gap=0; }
+      else if (sx>=0 && ++gap > 12) { if (lastOk-sx+1 > best) { best=lastOk-sx+1; bx=sx; } sx=-1; gap=0; }
+    }
+    if (sx>=0 && lastOk-sx+1 > best) { best=lastOk-sx+1; bx=sx; }
+    st.x0 = bx; st.x1 = bx+best-1;
+    // 선 두께: 열마다 줄을 가로지르는 세로 연속 길이의 중앙값 (번진 스캔본은 두껍다)
+    const runs = [];
+    for (const ly of st.lines) {
+      const yc = Math.round(ly);
+      for (let x=st.x0; x<=st.x1; x+=5) {
+        let y0 = -1;
+        for (let k=-2;k<=2;k++) { const yy=yc+k; if (yy>=0 && yy<h && b[yy*w+x]) { y0=yy; break; } }
+        if (y0 < 0) continue;
+        let a=y0, e=y0; while (a>0 && b[(a-1)*w+x] && y0-a<30) a--; while (e<h-1 && b[(e+1)*w+x] && e-y0<30) e++;
+        runs.push(e-a+1);
+      }
+    }
+    if (runs.length > 20) { runs.sort((p,q)=>p-q); st.t = Math.max(1, runs[(runs.length/2)|0]); }
+  }
+  return staves;
+}
+
+function runLen(b, w, h, x, y0, cap) {   // (x,y0)를 포함하는 세로 연속 검은 구간
+  let a=y0, c=y0;
+  while (a>0 && b[(a-1)*w+x] && y0-a < cap) a--;
+  while (c<h-1 && b[(c+1)*w+x] && c-y0 < cap) c++;
+  return [a,c];
+}
+
+function analyzeStaff(img, st, yTop, yBot, opts) {
+  const { b, w, h } = img, d = st.d;
+  const x0 = Math.max(0, Math.floor(st.x0)), x1 = Math.min(w-1, Math.ceil(st.x1));
+  const RW = x1 - x0 + 1;
+  const ry0 = Math.max(0, Math.floor(yTop)), ry1 = Math.min(h-1, Math.ceil(yBot));
+  const RH = ry1 - ry0 + 1;
+  // 1) 오선 제거 (복사본)
+  const R = new Uint8Array(RW*RH);
+  for (let y=0;y<RH;y++) for (let x=0;x<RW;x++) R[y*RW+x] = b[(ry0+y)*w + x0+x];
+  const cap = Math.round(st.t*1.5 + 2);
+  for (const ly of st.lines) {
+    const yc = Math.round(ly) - ry0;
+    for (let x=0;x<RW;x++) {
+      // 선 근처에서 검은 픽셀 찾기
+      let yy = -1;
+      for (let k=-1;k<=1;k++){ const y=yc+k; if (y>=0&&y<RH&&R[y*RW+x]) { yy=y; break; } }
+      if (yy<0) continue;
+      let a=yy, e=yy;
+      while (a>0 && R[(a-1)*RW+x] && yy-a<=cap+2) a--;
+      while (e<RH-1 && R[(e+1)*RW+x] && e-yy<=cap+2) e++;
+      if (e-a+1 <= cap) for (let y=a;y<=e;y++) R[y*RW+x] = 0;
+    }
+  }
+  const lineRemoved = R.slice();
+  // 2) 작은 구멍 메우기 (속이 빈 음표머리). 오선 제거로 고리가 끊길 수 있어 오선이 남은 원본에서 구멍을 찾는다.
+  const R0 = new Uint8Array(RW*RH);
+  for (let y=0;y<RH;y++) for (let x=0;x<RW;x++) R0[y*RW+x] = b[(ry0+y)*w + x0+x];
+  const outside = new Uint8Array(RW*RH);
+  const stack = [];
+  const push = (x,y) => { const i=y*RW+x; if (!R0[i] && !outside[i]) { outside[i]=1; stack.push(i); } };
+  for (let x=0;x<RW;x++){ push(x,0); push(x,RH-1); }
+  for (let y=0;y<RH;y++){ push(0,y); push(RW-1,y); }
+  while (stack.length) {
+    const i = stack.pop(), x = i%RW, y = (i/RW)|0;
+    if (x>0) push(x-1,y); if (x<RW-1) push(x+1,y); if (y>0) push(x,y-1); if (y<RH-1) push(x,y+1);
+  }
+  const filled = R.slice();
+  const holeMark = new Uint8Array(RW*RH);
+  const seen = new Uint8Array(RW*RH);
+  const mg = Math.ceil(st.t*1.5) + 2;
+  for (let i0=0;i0<RW*RH;i0++) {
+    if (R0[i0] || outside[i0] || seen[i0]) continue;
+    const comp=[i0]; seen[i0]=1; let minx=1e9,maxx=-1,miny=1e9,maxy=-1;
+    for (let k=0;k<comp.length;k++) {
+      const i=comp[k], x=i%RW, y=(i/RW)|0;
+      if (x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;
+      for (const j of [x>0?i-1:-1, x<RW-1?i+1:-1, y>0?i-RW:-1, y<RH-1?i+RW:-1])
+        if (j>=0 && !R0[j] && !outside[j] && !seen[j]) { seen[j]=1; comp.push(j); }
+    }
+    const hw=maxx-minx+1, hh=maxy-miny+1;
+    // 세로로 긴 구멍(온음표)은 옆에 줄기가 없을 때만 인정. 꼬리·줄기 사이 구멍은 한쪽 벽이 긴 줄기다.
+    const vr = (x, y) => { if (x<0||x>=RW||!R0[y*RW+x]) return 0; let a=y,e=y; while(a>0&&R0[(a-1)*RW+x]) a--; while(e<RH-1&&R0[(e+1)*RW+x]) e++; return e-a+1; };
+    let sideRun = 0, sideL = 0, sideR = 0;
+    for (let y=miny; y<=maxy; y++) { sideL = Math.max(sideL, vr(minx-1,y)); sideR = Math.max(sideR, vr(maxx+1,y)); }
+    sideRun = Math.max(sideL, sideR);
+    if (sideL >= d*2 && sideR >= d*2) continue;   // 마디선과 줄기 사이처럼 양쪽이 긴 세로선이면 음표머리 구멍이 아니다
+    const flat = hw >= hh*1.1;
+    if (hw <= d*1.0 && hh <= d*0.9 && comp.length >= 4 && (flat || sideRun < d*2)) {
+      for (const i of comp) { filled[i]=1; holeMark[i]=1; }
+      // 구멍 주변(고리 + 그 안을 지나는 오선 조각)을 원본에서 복원
+      for (let y=Math.max(0,miny-mg); y<=Math.min(RH-1,maxy+mg); y++)
+        for (let x=Math.max(0,minx-mg); x<=Math.min(RW-1,maxx+mg); x++)
+          if (R0[y*RW+x]) filled[y*RW+x] = 1;
+    }
+  }
+  // 3) 열기(opening): 줄기·보·얇은 선 제거, 음표머리만 남김
+  const k = Math.max(3, Math.round(d*0.6));
+  const open = morphOpen(filled, RW, RH, k, k);
+  // 4) 연결요소 → 음표머리
+  const lab = new Int32Array(RW*RH).fill(-1);
+  const heads = [];
+  for (let i0=0;i0<RW*RH;i0++) {
+    if (!open[i0] || lab[i0]>=0) continue;
+    const comp=[i0]; lab[i0]=heads.length; let minx=1e9,maxx=-1,miny=1e9,maxy=-1;
+    for (let q=0;q<comp.length;q++) {
+      const i=comp[q], x=i%RW, y=(i/RW)|0;
+      if (x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;
+      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) {
+        const nx=x+dx, ny=y+dy; if (nx<0||ny<0||nx>=RW||ny>=RH) continue;
+        const j=ny*RW+nx; if (open[j] && lab[j]<0) { lab[j]=heads.length; comp.push(j); }
+      }
+    }
+    let hole = 0; for (const i of comp) hole += holeMark[i];
+    let cmp = comp;
+    if (hole > 0) {
+      // 꼬리·줄기·보 사이의 닫힌 틈이 머리에 붙어 덩어리가 커졌는지 확인: 구멍을 뺀 덩어리가 훨씬 작으면 그 틈은 머리 구멍이 아니다
+      const nh = comp.filter(i => !holeMark[i]);
+      let a1=1e9,a2=-1,b1=1e9,b2=-1;
+      for (const i of nh) { const x=i%RW, y=(i/RW)|0; if(x<a1)a1=x; if(x>a2)a2=x; if(y<b1)b1=y; if(y>b2)b2=y; }
+      if (nh.length && ((b2-b1+1) < (maxy-miny+1) - d*0.25 || (a2-a1+1) < (maxx-minx+1) - d*0.25)) { cmp = nh; minx=a1; maxx=a2; miny=b1; maxy=b2; hole = 0; }
+    }
+    const bw=maxx-minx+1, bh=maxy-miny+1;
+    const fill = cmp.length/(bw*bh);
+    const rows = new Int32Array(bh); for (const i of cmp) rows[((i/RW)|0)-miny]++;
+    heads.push({ minx,maxx,miny,maxy,bw,bh,area:cmp.length,fill,hole,rows });
+  }
+  // 5) 필터 + 분할
+  const out = [];
+  const skipPx = opts.skip * d;
+  if (window.__dbg) window.__dbgHeads = heads.map(h=>({x:Math.round(x0+h.minx),y:Math.round(ry0+h.miny),bw:+(h.bw/d).toFixed(2),bh:+(h.bh/d).toFixed(2),fill:+h.fill.toFixed(2),hole:+(h.hole/d/d).toFixed(2),rows:Array.from(h.rows).join(",")})).concat(window.__dbgHeads||[]);
+  for (const hd of heads) {
+    if (hd.bw < d*0.78 || hd.bw > d*2.6) continue;
+    if (hd.bh < d*0.78 || hd.bh > d*4.2) continue;
+    if (hd.fill < 0.5) continue;
+    if (hd.minx < skipPx) continue;
+    const ny = hd.bh < d*1.75 ? 1 : Math.max(2, Math.round(hd.bh / (d*0.95)));   // 번진 스캔본에서 머리 하나가 둘로 쪼개지지 않도록
+    // 구멍이 있는 덩어리: 진짜 속 빈 머리는 폭 ≥ 0.95칸, 머리당 구멍 면적 ≤ 0.6칸². 아니면 꼬리 안쪽 구멍이므로 버린다.
+    const hasHole = hd.hole >= d*d*0.04;
+    if (hd.bw > d*1.7 && hd.bh < d*1.5) continue;   // 굵은 보(beam) 조각
+    if (hasHole && (hd.bw < d*0.95 || hd.hole/ny > d*d*0.6)) continue;
+    for (let q=0;q<ny;q++) {
+      let cy = hd.miny + hd.bh*(q+0.5)/ny;
+      if (ny === 1 && hd.bh > d*1.15) {   // 꼬리·줄기 조각이 붙어 머리 중심이 치우치는 것을 막는다: 폭이 넓은 행들만으로 중심을 구한다
+        const mx = Math.max(...hd.rows); let bs=-1, bl=0, cs=-1, cl=0;
+        for (let r=0;r<=hd.rows.length;r++) {
+          if (r<hd.rows.length && hd.rows[r] >= mx*0.6) { if (cs<0) cs=r; cl++; }
+          else { if (cl>bl) { bl=cl; bs=cs; } cs=-1; cl=0; }
+        }
+        if (bs>=0 && bl >= d*0.5) cy = hd.miny + bs + bl/2;
+      }
+      out.push({ by0:hd.miny, by1:hd.maxy, cx:(hd.minx+hd.maxx)/2, cy, x0:hd.minx, x1:hd.maxx, y0:cy-d*0.5, y1:cy+d*0.5, hollow: hasHole, holeN: hd.hole });
+    }
+  }
+  // 6) 줄기·꼬리·점 분석
+  for (const n of out) {
+    n.stem = false; n.up = false; n.beams = 0; n.dot = false;
+    let best = null;
+    for (const side of ["r","l"]) {
+      const xa = Math.round(side==="r" ? n.x1 - d*0.3 : n.x0 - d*0.25), xb = Math.round(side==="r" ? n.x1 + d*0.25 : n.x0 + d*0.3);
+      for (let x=xa; x<=xb; x++) {
+        if (x<0||x>=RW) continue;
+        for (let yc=Math.round(n.cy - d*0.5); yc<=Math.round(n.cy + d*0.5); yc+=2) {
+          if (yc<0||yc>=RH || !lineRemoved[yc*RW+x]) continue;
+          let a=yc, e=yc;   // 안티앨리어싱으로 1픽셀 끊긴 줄기도 이어서 센다
+          while (a>0 && (lineRemoved[(a-1)*RW+x] || (a>1 && lineRemoved[(a-2)*RW+x]))) a -= lineRemoved[(a-1)*RW+x] ? 1 : 2;
+          while (e<RH-1 && (lineRemoved[(e+1)*RW+x] || (e<RH-2 && lineRemoved[(e+2)*RW+x]))) e += lineRemoved[(e+1)*RW+x] ? 1 : 2;
+          const len = e-a+1;
+          if (!best || len > best.len) best = { len, a, e, x };
+        }
+      }
+    }
+    if (best && best.len >= d*2.0) {
+      const up = (n.cy - best.a) > (best.e - n.cy);
+      n.stem = true; n.up = up; n.stemX = best.x; n.tipY = up ? best.a : best.e;
+      // 덩어리가 머리보다 크면(꼬리 안쪽 틈 등) 줄기 반대쪽 끝에서 머리 한 칸 높이만큼만 머리로 본다
+      if (n.by1 - n.by0 + 1 > d*1.2 && n.by1 - n.by0 + 1 < d*1.75) n.cy = up ? n.by1 - d*0.5 : n.by0 + d*0.5;
+      // 보/꼬리 개수
+      let maxRuns = 0;
+      for (const off of [d*0.35, d*0.6, d*0.9, -d*0.35, -d*0.6, -d*0.9]) {
+        const x = Math.round(best.x + off); if (x<0||x>=RW) continue;
+        const yA = up ? n.tipY : n.tipY - d*1.6, yB = up ? n.tipY + d*1.6 : n.tipY;
+        let runs=0, cur=0;
+        for (let y=Math.max(0,Math.round(yA)); y<=Math.min(RH-1,Math.round(yB)); y++) {
+          if (lineRemoved[y*RW+x]) cur++;
+          else { if (cur >= d*0.15 && cur <= d*0.9) runs++; cur=0; }
+        }
+        if (cur >= d*0.15 && cur <= d*0.9) runs++;
+        if (runs > maxRuns) maxRuns = runs;
+      }
+      n.beams = Math.min(3, maxRuns);
+    }
+    // 점음표: 머리 오른쪽에 떨어져 있는 작은 덩어리 (크기 0.2~0.6칸, 꽉 찬 모양)
+    {
+      const xa = Math.max(0, Math.round(n.x1 + d*0.3)), xb = Math.min(RW-1, Math.round(n.x1 + d*(n.stem && n.beams ? 1.8 : 1.1)));
+      const ya = Math.max(0, Math.round(n.cy - d*0.75)), yb = Math.min(RH-1, Math.round(n.cy + d*0.4));
+      const lim = d*0.7, seenD = new Set();
+      scan: for (let y=ya; y<=yb; y++) for (let x=xa; x<=xb; x++) {
+        const i0 = y*RW+x;
+        if (!lineRemoved[i0] || seenD.has(i0)) continue;
+        const comp=[i0]; seenD.add(i0); let mnx=x,mxx=x,mny=y,mxy=y, big=false;
+        for (let q=0;q<comp.length && !big;q++) {
+          const i=comp[q], cx=i%RW, cy=(i/RW)|0;
+          mnx=Math.min(mnx,cx); mxx=Math.max(mxx,cx); mny=Math.min(mny,cy); mxy=Math.max(mxy,cy);
+          if (mxx-mnx > lim || mxy-mny > lim) { big=true; break; }
+          for (const j of [cx>0?i-1:-1, cx<RW-1?i+1:-1, cy>0?i-RW:-1, cy<RH-1?i+RW:-1])
+            if (j>=0 && lineRemoved[j] && !seenD.has(j)) { seenD.add(j); comp.push(j); }
+        }
+        if (big) continue;
+        const bw=mxx-mnx+1, bh=mxy-mny+1;
+        if (bw>=d*0.2 && bw<=d*0.6 && bh>=d*0.2 && bh<=d*0.6 && comp.length/(bw*bh) > 0.6) { n.dot = true; break scan; }
+      }
+    }
+    // 길이 (4분음표 = 1)
+    let beats;
+    if (!n.stem) beats = n.hollow ? 4 : 1;
+    else if (n.beams >= 1) beats = 1 / Math.pow(2, n.beams);
+    else beats = n.hollow ? 2 : 1;
+    if (n.dot) beats *= 1.5;
+    n.beats = beats;
+    // 오선 위치 (반 간격 단위, 맨 아래 줄 = 0)
+    const bottom = st.lines[4] - ry0;
+    const raw = (bottom - n.cy) / (d/2);
+    n.pos = Math.round(raw);
+    n.off = Math.abs(raw - n.pos);   // 선/칸 중심에서 벗어난 정도 (머리는 항상 선·칸 중심에 놓인다)
+    // 페이지 좌표
+    n.px = x0 + n.cx; n.py = ry0 + n.cy;
+  }
+  const kept = out.filter(n => n.pos >= -6 && n.pos <= 16 && n.off <= 0.3);
+  // 다른 음표의 줄기 반대쪽 끝(꼬리·보가 붙는 자리)에 걸린 덩어리는 머리가 아니다
+  const heads2 = kept.filter(n => !kept.some(m => m !== n && m.stem &&
+      Math.abs(n.cx - m.stemX) <= d*1.1 && Math.abs(n.cy - m.tipY) <= d*1.2));
+  return { heads: heads2, ctx: { lineRemoved, R0, RW, RH, x0, ry0, d, st, lines: st.lines.map(y => y - ry0) } };
+}
+
+// 음표가 아닌 기호(쉼표·임시표·마디선·음자리표 …) 후보 추출
+function symbolComponents(ctx, heads) {
+  const { lineRemoved, R0, RW, RH, d, lines, st } = ctx;
+  // 오선 제거로 끊긴 기호(♭ 등)를 이어 붙인다: 오선 띠 위·아래에 잉크가 있는 열은 원본 잉크를 복원
+  const A = lineRemoved.slice();
+  const half = Math.ceil(st.t/2) + 1;
+  for (const yc0 of lines) {
+    const yc = Math.round(yc0), top = yc-half, bot = yc+half;
+    if (top-2 < 0 || bot+2 >= RH) continue;
+    for (let x=0;x<RW;x++) {
+      const above = lineRemoved[(top-1)*RW+x] || lineRemoved[(top-2)*RW+x];
+      const below = lineRemoved[(bot+1)*RW+x] || lineRemoved[(bot+2)*RW+x];
+      if (above && below) for (let y=top;y<=bot;y++) if (R0[y*RW+x]) A[y*RW+x] = 1;
+    }
+  }
+  const lab = new Uint8Array(RW*RH), comps = [];
+  for (let i0=0;i0<RW*RH;i0++) {
+    if (!A[i0] || lab[i0]) continue;
+    const comp=[i0]; lab[i0]=1; let minx=1e9,maxx=-1,miny=1e9,maxy=-1;
+    for (let q=0;q<comp.length;q++) {
+      const i=comp[q], x=i%RW, y=(i/RW)|0;
+      if (x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;
+      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) {
+        const nx=x+dx, ny=y+dy; if (nx<0||ny<0||nx>=RW||ny>=RH) continue;
+        const j=ny*RW+nx; if (A[j] && !lab[j]) { lab[j]=1; comp.push(j); }
+      }
+    }
+    const bw=maxx-minx+1, bh=maxy-miny+1;
+    if (comp.length < 6) continue;
+    // 세로 획 개수 (긴 세로 run이 있는 열의 묶음)
+    let strokes=0, inStroke=false, tallCols=0;
+    for (let x=minx;x<=maxx;x++) {
+      let best=0, run=0;
+      for (let y=miny;y<=maxy;y++) { if (A[y*RW+x]) { run++; if (run>best) best=run; } else run=0; }
+      const tall = best >= Math.min(bh*0.6, d*1.3);
+      if (tall) tallCols++;
+      if (tall && !inStroke) strokes++;
+      inStroke = tall;
+    }
+    const edge = miny <= 0 || maxy >= RH-1;
+    const hasHead = heads.some(n => n.cx >= minx-1 && n.cx <= maxx+1 && n.cy >= miny-1 && n.cy <= maxy+1);
+    if (edge && !heads.some(n => n.cx >= minx-1 && n.cx <= maxx+1 && n.cy >= miny-1 && n.cy <= maxy+1)) continue;
+    comps.push({ edge, minx,maxx,miny,maxy,bw,bh,area:comp.length,fill:comp.length/(bw*bh),strokes,tallCols,hasHead,
+      w:bw/d, h:bh/d, top:(miny-lines[0])/d, bot:(maxy-lines[4])/d, cx:(minx+maxx)/2, cy:(miny+maxy)/2 });
+  }
+  comps.sort((a,b)=>a.minx-b.minx);
+  // 서로 아주 가까운 작은 조각(♭의 줄기와 배 등)은 하나로 합친다
+  const fin = (c) => { c.bw=c.maxx-c.minx+1; c.bh=c.maxy-c.miny+1; c.w=c.bw/d; c.h=c.bh/d; c.fill=c.area/(c.bw*c.bh);
+    c.top=(c.miny-lines[0])/d; c.bot=(c.maxy-lines[4])/d; c.cx=(c.minx+c.maxx)/2; c.cy=(c.miny+c.maxy)/2; };
+  for (let again=true; again;) {
+    again = false;
+    for (let i=0;i<comps.length && !again;i++) for (let j=i+1;j<comps.length && !again;j++) {
+      const a=comps[i], b=comps[j];
+      if (a.hasHead || b.hasHead || a.edge || b.edge) continue;
+      if ((a.w<0.3 && a.h<0.3) || (b.w<0.3 && b.h<0.3)) continue;
+      const gap = Math.max(a.minx,b.minx) - Math.min(a.maxx,b.maxx);
+      const vo = Math.min(a.maxy,b.maxy) - Math.max(a.miny,b.miny);
+      if (gap > d*0.2 || vo < -d*0.1) continue;
+      const nw = (Math.max(a.maxx,b.maxx)-Math.min(a.minx,b.minx)+1)/d, nh = (Math.max(a.maxy,b.maxy)-Math.min(a.miny,b.miny)+1)/d;
+      if (nw > 1.5 || nh > 3.4) continue;
+      a.minx=Math.min(a.minx,b.minx); a.maxx=Math.max(a.maxx,b.maxx); a.miny=Math.min(a.miny,b.miny); a.maxy=Math.max(a.maxy,b.maxy);
+      a.area+=b.area; a.strokes+=b.strokes; fin(a); comps.splice(j,1); again = true;
+    }
+  }
+  return comps.sort((a,b)=>a.minx-b.minx);
+}
+
+// 박스 커널 열기 (적분영상으로 침식/팽창)
+function morphOpen(src, W, H, kw, kh) {
+  const er = boxFilter(src, W, H, kw, kh, true);
+  return boxFilter(er, W, H, kw, kh, false);
+}
+function boxFilter(src, W, H, kw, kh, erode) {
+  const I = new Int32Array((W+1)*(H+1));
+  for (let y=0;y<H;y++) { let row=0; for (let x=0;x<W;x++) { row += src[y*W+x]; I[(y+1)*(W+1)+x+1] = I[y*(W+1)+x+1] + row; } }
+  const out = new Uint8Array(W*H);
+  const ax = (kw/2)|0, ay = (kh/2)|0;
+  for (let y=0;y<H;y++) {
+    for (let x=0;x<W;x++) {
+      let x0=x-ax, y0=y-ay, x1=x0+kw, y1=y0+kh;   // [x0,x1) × [y0,y1)
+      if (erode) {
+        if (x0<0||y0<0||x1>W||y1>H) continue;
+        const s = I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];
+        out[y*W+x] = s === kw*kh ? 1 : 0;
+      } else {
+        x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(W,x1); y1=Math.min(H,y1);
+        const s = I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0];
+        out[y*W+x] = s > 0 ? 1 : 0;
+      }
+    }
+  }
+  return out;
+}
+
+function posToMidi(pos, clef, key) {
+  const base = clef === "bass" ? 2*7+4 : 4*7+2;   // 맨 아래 줄: G2 / E4 (온음계 인덱스)
+  const idx = base + pos;
+  const oct = Math.floor(idx/7), step = ((idx%7)+7)%7;
+  let semi = STEP_SEMI[step];
+  if (key > 0 && SHARP_ORDER.slice(0,key).includes(step)) semi += 1;
+  if (key < 0 && FLAT_ORDER.slice(0,-key).includes(step)) semi -= 1;
+  return 12*(oct+1) + semi;
+}
+
+// 점음표: (xRight, cy) 오른쪽에 떨어져 있는 작은 덩어리
+function findDot(ctx, xRight, cy) {
+  const { lineRemoved:A, RW, RH, d } = ctx;
+  const xa = Math.max(0, Math.round(xRight + d*0.3)), xb = Math.min(RW-1, Math.round(xRight + d*1.1));
+  const ya = Math.max(0, Math.round(cy - d*0.75)), yb = Math.min(RH-1, Math.round(cy + d*0.4));
+  const lim = d*0.7, seenD = new Set();
+  for (let y=ya; y<=yb; y++) for (let x=xa; x<=xb; x++) {
+    const i0 = y*RW+x;
+    if (!A[i0] || seenD.has(i0)) continue;
+    const comp=[i0]; seenD.add(i0); let mnx=x,mxx=x,mny=y,mxy=y, big=false;
+    for (let q=0;q<comp.length && !big;q++) {
+      const i=comp[q], cx=i%RW, cyy=(i/RW)|0;
+      mnx=Math.min(mnx,cx); mxx=Math.max(mxx,cx); mny=Math.min(mny,cyy); mxy=Math.max(mxy,cyy);
+      if (mxx-mnx > lim || mxy-mny > lim) { big=true; break; }
+      for (const j of [cx>0?i-1:-1, cx<RW-1?i+1:-1, cyy>0?i-RW:-1, cyy<RH-1?i+RW:-1])
+        if (j>=0 && A[j] && !seenD.has(j)) { seenD.add(j); comp.push(j); }
+    }
+    if (big) continue;
+    const bw=mxx-mnx+1, bh=mxy-mny+1;
+    if (bw>=d*0.2 && bw<=d*0.6 && bh>=d*0.2 && bh<=d*0.6 && comp.length/(bw*bh) > 0.6) return true;
+  }
+  return false;
+}
+
+// 기호 분류 (Bravura/Leipzig/Leland 계열 글꼴에서 측정한 비율)
+function classifySymbol(c) {
+  const { w, h, fill, strokes, top } = c;
+  if (h >= 3.7 && w <= 0.9 && Math.abs(top) < 0.35 && Math.abs(c.bot) < 0.35) return "bar";
+  if (h >= 3.6 && w >= 1.0 && w <= 2.8 && Math.abs(top) < 0.45 && Math.abs(c.bot) < 0.45) return "timesig";   // 4/4 처럼 위아래로 붙은 박자표
+  if (h >= 1.7 && h <= 2.4 && w >= 0.6 && w <= 1.6 && (Math.abs(top) < 0.35 || Math.abs(top-2) < 0.35) && c.minx < 9999) return "tsdigit";
+  const outside = top > 4.2 || top + h < 0;     // 오선 밖(아래/위)에 있는 작은 기호 → 셋잇단음표 숫자
+  if (outside && h >= 1.0 && h <= 2.0 && w >= 0.7 && w <= 1.5) return "digit";
+  if (outside) return "other";
+  if (h >= 0.35 && h <= 0.85 && w >= 0.85 && w <= 1.6 && fill >= 0.8) {
+    if (Math.abs(top - 1) < 0.3) return "rest1";            // 온쉼표: 4번째 줄에 매달림
+    if (Math.abs(top + h - 2) < 0.3) return "rest2";        // 2분쉼표: 3번째 줄 위에 앉음
+  }
+  if (h >= 1.3 && h <= 2.1 && w >= 0.7 && w <= 1.3 && fill < 0.6) return "rest8";
+  if (h >= 2.3 && h <= 3.3 && w >= 1.2 && w <= 1.7 && strokes === 0 && fill < 0.5) return "rest16";
+  if (h >= 2.5 && h <= 3.4 && w >= 0.8 && w <= 1.3 && strokes >= 1 && fill < 0.55 && top > 0.2 && top < 1.0) return "rest4";
+  if (h >= 2.1 && h <= 3.3 && strokes >= 1) {
+    if (h < 2.62 && w >= 0.45 && w <= 1.05) return "flat";            // ♭는 ♯·♮보다 낮다
+    if (strokes >= 2 && w >= 0.76 && w <= 1.35) return "sharp";
+    if (strokes >= 2 && w >= 0.45 && w < 0.76) return "natural";
+  }
+  if (h <= 0.95 && w >= 1.0 && fill < 0.8) return "arc";     // 붙임줄/이음줄
+  if (h >= 1.0 && h <= 2.0 && w >= 0.7 && w <= 1.5 && (c.top > 4.1 || c.bot > 0.7 || c.bot < -4.9 || c.top + c.h < -0.2)) return "digit";
+  return "other";
+}
+
+function detectClef(ctx) {
+  const { lineRemoved:A, RW, RH, d, lines } = ctx;
+  let minY=1e9, maxY=-1, bar=false;
+  const xa = Math.round(d*0.3), xb = Math.min(RW-1, Math.round(d*3.4));
+  const ya = Math.max(0, Math.round(lines[0]-d*2.5)), yb = Math.min(RH-1, Math.round(lines[4]+d*2.5));
+  for (let x=xa;x<=xb;x++) {
+    let run=0, best=0;
+    for (let y=ya;y<=yb;y++) { if (A[y*RW+x]) { if (y<minY)minY=y; if(y>maxY)maxY=y; run++; if(run>best)best=run; } else run=0; }
+    if (x <= d*1.3 && best >= d*3.6) bar = true;
+  }
+  if (maxY < 0) return null;
+  const top = (minY-lines[0])/d, bot = (maxY-lines[4])/d;
+  if (top < -1.5 && bot > 1.0) return "treble";
+  if (bar) return top < -0.6 ? "tenor" : "alto";
+  if (top > -0.6 && bot < 0.3) return "bass";
+  // 오선 위·아래의 숫자(마디 번호)·쉼표 등이 섞였을 때: 오선 근처만 다시 본다
+  let mn=1e9, mx=-1;
+  for (let x=xa;x<=Math.min(xb, Math.round(d*2.6));x++) for (let y=Math.round(lines[0]-d*1.0);y<=Math.round(lines[4]+d*1.0);y++) if (A[y*RW+x]) { if(y<mn)mn=y; if(y>mx)mx=y; }
+  if (mx > 0 && (mn-lines[0])/d > -0.9 && (mx-lines[4])/d < 0.9 && (mx-mn) < d*4.6) return "bass";
+  return null;
+}
+const CLEF_BASE = { treble: 4*7+2, bass: 2*7+4, alto: 3*7+3, tenor: 3*7+1 };   // 맨 아래 줄의 온음계 번호 (C0=0)
+
+// 마디선: 첫 줄~다섯째 줄이 세로로 이어진 가는 선 (대보표는 아래 오선까지 이어져도 인정)
+function findBars(ctx, heads) {
+  const { R0, RW, RH, d, lines } = ctx;
+  const L0 = Math.round(lines[0]), L4 = Math.round(lines[4]);
+  const cols = [];
+  for (let x=0;x<RW;x++) {
+    let ok = true;
+    for (let y=L0; y<=L4; y++) if (!R0[y*RW+x]) { ok = false; break; }
+    if (!ok) continue;
+    let a=L0, e=L4;
+    while (a>0 && R0[(a-1)*RW+x]) a--;
+    while (e<RH-1 && R0[(e+1)*RW+x]) e++;
+    cols.push({ x, a, e });
+  }
+  const bars = [];
+  for (let i=0;i<cols.length;) {
+    let j=i; while (j+1<cols.length && cols[j+1].x - cols[j].x <= 1) j++;
+    const g = cols.slice(i,j+1), wpx = g[g.length-1].x - g[0].x + 1, c = g[(g.length/2)|0];
+    i = j+1;
+    if (wpx > d*0.9) continue;
+    const pure = c.a >= L0 - d*0.3 && c.e <= L4 + d*0.3;
+    const joined = c.a <= 1 || c.e >= RH-2 || c.a < L0 - d*1.5 || c.e > L4 + d*1.5 && c.e >= RH-3;
+    if (!pure && !joined) continue;
+    const xm = (g[0].x + g[g.length-1].x)/2;
+    if (heads.some(n => Math.abs(n.cx - xm) < d*0.7 && n.cy > c.a-2 && n.cy < c.e+2 && !pure)) continue;
+    bars.push(xm);
+  }
+  return bars;
+}
+
+// 한 오선의 모든 기호를 읽는다
+function readStaff(img, st, yTop, yBot) {
+  const res = analyzeStaff(img, st, yTop, yBot, { skip: 0 });
+  const ctx = res.ctx, d = st.d;
+  const comps = symbolComponents(ctx, res.heads);
+  comps.forEach(c => c.kind = classifySymbol(c));
+  const clef = detectClef(ctx);
+  // 머리말(음자리표·조표·박자표) 영역: 음자리표에서 시작해 이어지는 키 큰 기호들
+  let prefixEnd = 0;
+  const clefComps = comps.filter(c => c.minx < d*1.6 && c.kind !== "bar");
+  clefComps.forEach(c => { prefixEnd = Math.max(prefixEnd, c.maxx); });
+  const strong = c => res.heads.some(n => (n.stem || (n.x1-n.x0) >= d*1.25) && n.cx >= c.minx-1 && n.cx <= c.maxx+1 && n.cy >= c.miny-1 && n.cy <= c.maxy+1);
+  for (const c of comps) {
+    if (c.minx - prefixEnd > d*2.4) break;
+    if (c.minx < d*1.6) continue;                       // 음자리표 조각
+    if (c.h < 1.0 && c.w < 0.7) { if (c.minx - prefixEnd < d*1.0) prefixEnd = Math.max(prefixEnd, c.maxx); continue; }   // 낮은음자리표의 점 등
+    if (c.kind === "timesig" || c.kind === "tsdigit") { prefixEnd = Math.max(prefixEnd, c.maxx); continue; }
+    if (/^rest/.test(c.kind)) break;                    // 머리말 바로 뒤의 쉼표는 머리말이 아니다
+    if (c.kind === "bar" || strong(c) || c.h < 1.9) { if (c.maxx <= prefixEnd) continue; break; }
+    prefixEnd = Math.max(prefixEnd, c.maxx);
+  }
+  // 조표 읽기
+  let sharps=0, flats=0;
+  for (const c of comps) {
+    if (c.maxx > prefixEnd || c.minx < d*1.6) continue;
+    if (c.kind === "sharp") sharps++; else if (c.kind === "flat") flats++;
+  }
+  const keySig = sharps ? sharps : (flats ? -flats : 0);
+  // 머리말 안의 가짜 머리 제거
+  const heads = res.heads.filter(n => n.x0 > prefixEnd + d*0.1);
+  // 마디선
+  const bars = findBars(ctx, heads).filter(x => x > prefixEnd + d*0.3).map(x => ctx.x0 + x);
+  // 임시표를 가장 가까운 머리에 붙이기
+  const accs = comps.filter(c => (c.kind==="sharp"||c.kind==="flat"||c.kind==="natural") && c.minx > prefixEnd);
+  for (const ac of accs) {
+    let best=null, bd=1e9;
+    for (const n of heads) {
+      const gap = n.x0 - ac.maxx;
+      if (gap < -d*0.3 || gap > d*1.8) continue;
+      const dy = Math.abs(n.cy - ac.cy);
+      if (dy > d*1.6) continue;
+      const score = gap + dy*0.5;
+      if (score < bd) { bd=score; best=n; }
+    }
+    if (best && (!best.acc || bd < best.accScore)) { best.acc = ac.kind; best.accScore = bd; }
+  }
+  // 쉼표
+  const rests = [];
+  for (const c of comps) {
+    if (c.minx <= prefixEnd || !/^rest/.test(c.kind)) continue;
+    const beats = { rest1:4, rest2:2, rest4:1, rest8:0.5, rest16:0.25 }[c.kind];
+    let b2 = beats;
+    if (findDot(ctx, c.maxx, c.cy)) b2 *= 1.5;
+    rests.push({ cx: c.cx, cy: c.cy, x0: c.minx, x1: c.maxx, kind: c.kind, beats: b2, whole: c.kind === "rest1" });
+  }
+  // 붙임줄: 호의 양 끝 가까이에 있는 같은 높이의 두 머리를 잇는다
+  const arcs = comps.filter(c => c.kind === "arc" && c.minx > prefixEnd);
+  const sorted = heads.slice().sort((a,b)=>a.cx-b.cx);
+  for (const ac of arcs) {
+    let best=null, bs=1e9;
+    for (const a of sorted) for (const b of sorted) {
+      if (b.cx <= a.cx + d || a.pos !== b.pos || a.tieTo) continue;
+      const da = Math.abs(a.cx - ac.minx), db = Math.abs(b.cx - ac.maxx);
+      if (da > d*2.6 || db > d*2.6) continue;
+      if (sorted.some(m => m !== a && m !== b && m.pos === a.pos && m.cx > a.cx && m.cx < b.cx)) continue;
+      if (da + db < bs) { bs = da + db; best = [a,b]; }
+    }
+    if (best) best[0].tieTo = best[1];
+  }
+  // 셋잇단음표 숫자
+  const digits = comps.filter(c => c.kind === "digit" && c.minx > prefixEnd);
+  const px = x => ctx.x0 + x, py = y => ctx.ry0 + y;
+  heads.forEach(n => { n.px = px(n.cx); n.py = py(n.cy); });
+  rests.forEach(r => { r.px = px(r.cx); r.py = py(r.cy); r.w = (r.x1-r.x0); });
+  return { clef, keySig, heads, rests, bars, digits: digits.map(c => px(c.cx)), d, x0: ctx.x0, prefixEnd, ctx };
+}
+
+// 같은 시각에 울리는 머리끼리 묶기 (2도 음정은 줄기 양옆으로 갈라져 x가 약 1칸 다르다)
+function groupHeads(heads, d) {
+  const sorted = heads.slice().sort((a,b)=>a.cx-b.cx);
+  const groups = []; let cur = null;
+  for (const n of sorted) {
+    if (cur && n.cx - cur.cx < d*1.2) cur.items.push(n);
+    else { cur = { cx:n.cx, items:[n] }; groups.push(cur); }
+  }
+  return groups;
+}
+
+// 연결된 오선들을 한 시스템으로 묶기 (왼쪽 연결선)
+function groupSystems(img, staves) {
+  const sys = []; let cur = [];
+  staves.forEach((st, i) => {
+    if (i > 0) {
+      const a = staves[i-1];
+      const y0 = Math.round(a.lines[4]), y1 = Math.round(st.lines[0]);
+      let joined = false;
+      for (let x = Math.round(Math.max(a.x0, st.x0)) - 1; x <= Math.round(Math.max(a.x0, st.x0)) + 4 && !joined; x++) {
+        let dark=0; for (let y=y0; y<=y1; y++) dark += img.b[y*img.w + x];
+        if (dark >= (y1-y0+1)*0.95) joined = true;
+      }
+      if (!joined) { sys.push(cur); cur = []; }
+    }
+    cur.push(i);
+  });
+  if (cur.length) sys.push(cur);
+  return sys;
+}
+
+const NOTE_STEP = [0,2,4,5,7,9,11];
+function midiOf(idx, alter) { return 12*(Math.floor(idx/7)+1) + NOTE_STEP[((idx%7)+7)%7] + alter; }
+
+async function analyze() {
+  if (!S.pages.length) return;
+  stopPlay();
+  status("악보 분석 중…");
+  await new Promise(r => setTimeout(r, 30));
+  const clefOpt = $("clef").value, keyOpt = $("key").value, tsOpt = $("ts").value;
+  const all = [], rests = [];
+  let stavesTotal = 0, sysStart = 0;
+  const systems = []; const lastClef = {}; S.warns = [];
+  const info = { clefs:new Set(), keys:new Set(), ties:0, triplets:0, restsN:0 };
+  for (let pi=0; pi<S.pages.length; pi++) {
+    const pg = S.pages[pi];
+    const img = binarize(pg.canvas);
+    const staves = findStaves(img);
+    const reads = staves.map((st, si) => {
+      const above = si>0 ? (staves[si-1].lines[4] + st.lines[0]) / 2 : st.lines[0] - st.d*5;
+      const below = si<staves.length-1 ? (st.lines[4] + staves[si+1].lines[0]) / 2 : st.lines[4] + st.d*5;
+      const yTop = Math.max(above, st.lines[0] - st.d*5), yBot = Math.min(below, st.lines[4] + st.d*5);
+      return readStaff(img, st, yTop, yBot);
+    });
+    stavesTotal += staves.length;
+    for (const sysIdx of groupSystems(img, staves)) {
+      const members = sysIdx.map(i => reads[i]);
+      const sid = systems.length;
+      const stFirst = staves[sysIdx[0]], stLast = staves[sysIdx[sysIdx.length-1]];
+      systems.push({ d: stFirst.d, page: pi, t0: sysStart, t1: sysStart, y0: stFirst.lines[0] - stFirst.d*1.8, y1: stLast.lines[4] + stLast.d*1.8,
+                     xStart: Math.min(...sysIdx.map(i => staves[i].x0)), xEnd: Math.max(...sysIdx.map(i => staves[i].x1)) });
+      // 이 시스템의 마디선(모든 오선의 합집합, 가까운 것은 하나로)
+      const d0 = members[0].d;
+      const barX = [].concat(...members.map(m => m.bars)).sort((a,b)=>a-b);
+      const bars = [];
+      for (const x of barX) { if (!bars.length || x - bars[bars.length-1] > d0*1.5) bars.push(x); }
+      const startX = Math.min(...members.map(m => m.x0 + m.prefixEnd));
+      const measOf = x => bars.filter(bx => bx < x - d0*0.3 && bx > startX + d0*0.5).length;
+      // 오선별 이벤트(음표 묶음/쉼표)를 마디별로 모은다
+      const perStaff = members.map((m, mi) => {
+        const clef = clefOpt === "auto" ? (m.clef || lastClef[mi] || "treble")
+                   : clefOpt === "grand" ? (mi % 2 === 0 ? "treble" : "bass") : clefOpt;
+        info.clefs.add(clef); lastClef[mi] = clef;
+        const key = keyOpt === "auto" ? m.keySig : +keyOpt;
+        info.keys.add(key);
+        const groups = groupHeads(m.heads, m.d);
+        const events = [];
+        for (const g of groups) {
+          const stemItem = g.items.find(n=>n.stem) || g.items[0];
+          const beats = stemItem.beats;
+          events.push({ type:"note", cx:g.cx, px:g.items[0].px, items:g.items, beats, base:beats });
+        }
+        for (const r of m.rests) events.push({ type:"rest", px:r.px, rest:r, beats:r.beats, base:r.beats });
+        events.sort((a,b)=>a.px-b.px);
+        // 셋잇단음표: 숫자 아래/위에 같은 길이의 3개 연속 이벤트가 있으면 2/3로
+        for (const dx of m.digits) {
+          const dxp = dx;   // 페이지 좌표
+          for (let i=0;i+2<events.length;i++) {
+            const e = events.slice(i,i+3);
+            if (e.some(v => v.tuplet) || !e.every(v => Math.abs(v.base - e[0].base) < 1e-9) || e[0].base > 1) continue;
+            if (dxp >= e[0].px - m.d*0.8 && dxp <= e[2].px + m.d*0.8 && Math.abs(dxp - e[1].px) <= m.d*1.6) {
+              e.forEach(v => { v.beats = v.base*2/3; v.tuplet = true; }); info.triplets++; break;
+            }
+          }
+        }
+        // 붙임줄: 머리 → 다음 머리로 길이를 합친다
+        for (const ev of events) if (ev.type === "note") for (const n of ev.items) if (n.tieTo) {
+          const tgt = events.find(e2 => e2.type==="note" && e2.items.includes(n.tieTo));
+          if (tgt) { tgt.tiedFrom = tgt.tiedFrom || []; tgt.tiedFrom.push({ from:n, ev }); }
+        }
+        return { m, mi, clef, key, events, groups };
+      });
+      // 마디 번호 매기기와 마디 길이
+      const nMeas = bars.filter(bx => bx > startX + d0*0.5).length + 1;
+      const content = Array.from({length:nMeas}, () => perStaff.map(() => 0));
+      perStaff.forEach((ps, si) => {
+        ps.measures = Array.from({length:nMeas}, () => []);
+        for (const ev of ps.events) {
+          const k = Math.min(nMeas-1, measOf(ev.px));
+          ps.measures[k].push(ev);
+        }
+        ps.measures.forEach((evs, k) => { content[k][si] = evs.reduce((s,e) => s + (e.type==="rest" && e.rest.whole ? 0 : e.beats), 0); });
+      });
+      const tsBeats = tsOpt === "auto" ? 0 : +tsOpt;
+      const mLen = content.map(row => {
+        const mx = Math.max(...row);
+        if (tsBeats) return Math.max(tsBeats, mx);
+        return mx > 0 ? mx : 0;
+      });
+      // 온쉼표만 있는 마디: 박자표(또는 같은 시스템의 가장 흔한 길이)만큼 쉰다
+      const common = (() => { const c = mLen.filter(v=>v>0); if (!c.length) return tsBeats || 4; const cnt = {}; c.forEach(v => cnt[v]=(cnt[v]||0)+1); return +Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]; })();
+      for (let k=0;k<nMeas;k++) {
+        if (!mLen[k]) {
+          const hasWhole = perStaff.some(ps => ps.measures[k].some(e => e.type==="rest" && e.rest.whole));
+          if (hasWhole) mLen[k] = tsBeats || common;
+        }
+      }
+      // 박자가 안 맞는 칸(음표가 빠졌을 가능성) 찾기
+      {
+        const bl = bars.filter(bx => bx > startX + d0*0.5);
+        perStaff.forEach((ps, si) => {
+          const stf = staves[sysIdx[si]];
+          for (let k=0;k<nMeas;k++) {
+            if (sid === 0 && k === 0 && nMeas > 1) continue;      // 못갖춘마디일 수 있다
+            const need = mLen[k]; if (!need) continue;
+            if (ps.measures[k].some(e => e.type==="rest" && e.rest.whole)) continue;
+            const have = content[k][si];
+            if (have < need - 0.05 || (tsBeats && have > need + 0.05)) {
+              S.warns.push({ page:pi, x0: k===0 ? startX : bl[k-1], x1: k<bl.length ? bl[k] : systems[sid].xEnd,
+                             y0: stf.lines[0] - stf.d*1.5, y1: stf.lines[4] + stf.d*1.5, have, need });
+            }
+          }
+        });
+        systems[sid].staves = perStaff.map((ps, si) => { const stf = staves[sysIdx[si]]; return { y0:stf.lines[0], y4:stf.lines[4], d:stf.d, clef:ps.clef, key:ps.key, track:si }; });
+      }
+      // 시작 시각 배치
+      const mStart = []; let acc = sysStart; for (let k=0;k<nMeas;k++) { mStart.push(acc); acc += mLen[k]; }
+      perStaff.forEach((ps, si) => {
+        const track = si;
+        // 임시표: 마디 안에서 같은 높이에 계속 적용
+        ps.measures.forEach((evs, k) => {
+          const state = new Map();   // 온음계 번호(옥타브 포함) → 변화량
+          let t = mStart[k];
+          for (const ev of evs) {
+            if (ev.type === "rest") {
+              const dur = ev.rest.whole ? mLen[k] : ev.beats;
+              rests.push({ sys:sid, page:pi, px:ev.rest.px, py:ev.rest.py, w:ev.rest.w, h:ps.m.d*2, beats:dur, start:t });
+              info.restsN++;
+              if (ev.rest.whole) { t = mStart[k] + mLen[k]; } else t += ev.beats;
+              continue;
+            }
+            const sorted = ev.items.slice().sort((a,b)=>a.pos-b.pos);
+            let beats = ev.beats;
+            // 이 음표가 앞 음표에 붙임줄로 이어진 것이면 새로 울리지 않는다
+            const tiedPrev = ev.tiedFrom && ev.tiedFrom.length;
+            for (const n of sorted) {
+              const idx = CLEF_BASE[ps.clef] + n.pos;
+              const step = ((idx%7)+7)%7;
+              let alter = 0;
+              if (ps.key > 0 && SHARP_ORDER.slice(0,ps.key).includes(step)) alter = 1;
+              if (ps.key < 0 && FLAT_ORDER.slice(0,-ps.key).includes(step)) alter = -1;
+              if (n.acc) state.set(idx, n.acc === "sharp" ? 1 : n.acc === "flat" ? -1 : 0);
+              if (state.has(idx)) alter = state.get(idx);
+              const note = { sys:sid, midi: midiOf(idx, alter), start: t, beats, track, clef: ps.clef, page: pi, px: n.px, py: n.py, r: ps.m.d*0.75, on: true, pos: n.pos, srcHead: n };
+              n.note = note;
+              if (tiedPrev) {
+                const src = ev.tiedFrom.find(tf => tf.from.pos === n.pos);
+                if (src && src.from.note) { const root = src.from.note.tiedRoot || src.from.note; root.beats += beats; note.tiedRoot = root; note.tied = true; info.ties++; }
+              }
+              all.push(note);
+            }
+            t += beats;
+          }
+        });
+      });
+      systems[sid].t1 = acc;
+      sysStart = acc;
+    }
+  }
+  S.notes = all;   // 붙임줄 뒤쪽 음표(tied)는 화면에만 표시하고 소리는 내지 않는다
+  S.rests = rests;
+  // 시스템별 (시각 → x) 대응표: 재생 위치 표시용
+  systems.forEach((sy, id) => {
+    const pts = [];
+    all.filter(n => n.sys === id).forEach(n => pts.push({ t:n.start, x:n.px }));
+    rests.filter(r => r.sys === id).forEach(r => pts.push({ t:r.start, x:r.px }));
+    pts.sort((a,b)=>a.t-b.t || a.x-b.x);
+    const mono = []; let mx = -1;
+    for (const q of pts) { if (q.x < mx) continue; if (mono.length && mono[mono.length-1].t === q.t) continue; mono.push(q); mx = q.x; }
+    if (!mono.length) mono.push({ t:sy.t0, x:sy.xStart });
+    mono.push({ t:Math.max(sy.t1, mono[mono.length-1].t + 0.01), x:sy.xEnd });
+    sy.pts = mono;
+  });
+  S.systems = systems;
+  applyCrops();
+  S.stavesTotal = stavesTotal;
+  S.info = info;
+  drawOverlays();
+  buildParts();
+  drawRoll();
+  updateTime(0);
+  const secs = totalBeats() * 60 / +$("bpm").value;
+  const clefNames = { treble:"높은음", bass:"낮은음", alto:"알토", tenor:"테너" };
+  $("stat").textContent = `오선 ${stavesTotal}단 · 음표 ${S.notes.length}개 · 쉼표 ${rests.length}개 · 약 ${Math.round(secs)}초\n` +
+    `음자리표 ${[...info.clefs].map(c=>clefNames[c]||c).join("/")} · 조표 ${[...info.keys].map(k=>k===0?"없음":k>0?"♯"+k:"♭"+(-k)).join("/")}` +
+    (info.ties ? ` · 붙임줄 ${info.ties}` : "") + (info.triplets ? ` · 셋잇단 ${info.triplets}` : "") + (S.skewed && S.skewed.length ? ` · 기울기 보정 ${S.skewed.join("°, ")}°` : "");
+  if (S.warns.length) $("stat").textContent += `\n⚠ ${S.warns.length}곳(붉은 점선 칸)은 박자가 안 맞아 음표가 빠졌을 수 있어요. '✏️ 빠진 음표 추가'로 채울 수 있습니다.`;
+  status(S.notes.length ? "분석 완료. ▶ 연주를 눌러 보세요." : "음표를 찾지 못했습니다. 설정을 바꿔 다시 분석해 보세요.");
+  if (S.notes.length && !S.scrolled) { S.scrolled = true; setTimeout(() => $("viewer").scrollIntoView({ behavior:"smooth", block:"start" }), 100); }
+  $("play").disabled = !S.notes.length; $("dl").disabled = !S.notes.length; $("stop").disabled = !S.notes.length;
+}
+
+const noteName = m => NAMES[m%12] + (Math.floor(m/12)-1);
+function totalBeats(){ return S.notes.filter(n=>!n.tied).reduce((m,n)=>Math.max(m,n.start+n.beats),0); }
+
+function drawOverlays() {
+  S.pages.forEach(p => p.svg.innerHTML = "");
+  S.notes.forEach((n, i) => {
+    const svg = S.pages[n.page].svg;
+    const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","nh"+(n.on?"":" off"));
+    g.dataset.i = i;
+    const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx", n.px); c.setAttribute("cy", n.py); c.setAttribute("r", n.r);
+    const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x", n.px - n.r); t.setAttribute("y", n.py - n.r - 4);
+    t.textContent = noteName(n.midi + (+$("tr").value));
+    g.appendChild(c); g.appendChild(t);
+    g.onclick = () => { n.on = !n.on; g.setAttribute("class","nh"+(n.on?"":" off")); drawRoll(); };
+    n.el = g;
+    if (n.tied) g.setAttribute("class", g.getAttribute("class") + " tiedn");
+    svg.appendChild(g);
+  });
+  (S.warns||[]).forEach(w => {
+    const svg = S.pages[w.page].svg;
+    const rc = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    rc.setAttribute("x", w.x0); rc.setAttribute("y", w.y0); rc.setAttribute("width", Math.max(1,w.x1-w.x0)); rc.setAttribute("height", w.y1-w.y0);
+    rc.setAttribute("class","warn"); svg.insertBefore(rc, svg.firstChild);
+  });
+  (S.rests||[]).forEach(r => {
+    const svg = S.pages[r.page].svg;
+    const rc = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    rc.setAttribute("x", r.px - r.w*0.7); rc.setAttribute("y", r.py - r.h*0.6);
+    rc.setAttribute("width", r.w*1.4); rc.setAttribute("height", r.h*1.2);
+    rc.setAttribute("class","rest"); svg.appendChild(rc);
+    const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x", r.px - r.w*0.6); t.setAttribute("y", r.py - r.h*0.7); t.setAttribute("class","restl");
+    t.textContent = "쉼 " + (Math.round(r.beats*100)/100); svg.appendChild(t);
+  });
+  ensureCursors();
+}
+
+// 악보가 있는 부분만 잘라서 보여 준다 (폰에서 음표가 훨씬 크게 보인다)
+function applyCrops() {
+  const anySys = (S.systems||[]).length > 0;
+  S.pages.forEach((p, i) => {
+    const sy = (S.systems||[]).filter(q => q.page === i);
+    const wrap = p.svg.parentElement, cv = p.canvas;
+    let cx=0, cy=0, cw=p.w, ch=p.h;
+    if (sy.length) {
+      const d = sy[0].d;
+      const x0 = Math.max(0, Math.min(...sy.map(q=>q.xStart)) - d*4), x1 = Math.min(p.w, Math.max(...sy.map(q=>q.xEnd)) + d*1.5);
+      const y0 = Math.max(0, Math.min(...sy.map(q=>q.y0)) - d*2), y1 = Math.min(p.h, Math.max(...sy.map(q=>q.y1)) + d*2);
+      if (x1-x0 > p.w*0.2 && y1-y0 > d*4) { cx=x0; cy=y0; cw=x1-x0; ch=y1-y0; }
+    }
+    wrap.style.display = (anySys && !sy.length) ? "none" : "";   // 악보가 없는 빈 쪽은 숨긴다
+    wrap.style.aspectRatio = cw + " / " + ch;
+    cv.style.width = (p.w/cw*100) + "%";
+    cv.style.marginLeft = (-cx/cw*100) + "%";
+    cv.style.marginTop = (-cy/cw*100) + "%";
+    p.svg.setAttribute("viewBox", `${cx} ${cy} ${cw} ${ch}`);
+    p.cropW = cw; p.d = sy.length ? sy[0].d : 0;
+  });
+  // 처음 열 때: 오선 간격이 화면에서 약 8px 이상 되도록 자동 확대 (폰에서 음표가 읽히게)
+  if (S.autoZoom) {
+    S.autoZoom = false;
+    const p = S.pages.find(q => q.d);
+    if (p) { const w = $("pages").clientWidth || innerWidth; const dcss = p.d * w / p.cropW; setZoom(Math.min(4, Math.max(1, Math.ceil(8/dcss*2)/2))); }
+  }
+}
+
+function ensureCursors() {
+  S.pages.forEach(p => {
+    const mk = (tag, cls) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); e.setAttribute("class", cls); e.style.display = "none"; p.svg.appendChild(e); return e; };
+    p.band = mk("rect","cur-band"); p.line = mk("line","cur-line");
+  });
+}
+function cursorAt(beat) {
+  const sy = (S.systems||[]).find(q => beat >= q.t0 && beat < q.t1) || null;
+  if (!sy) return null;
+  const pts = sy.pts; let x = pts[0].x;
+  for (let i=0;i<pts.length-1;i++) {
+    if (beat >= pts[i].t && beat < pts[i+1].t) { const f = (beat-pts[i].t)/(pts[i+1].t-pts[i].t); x = pts[i].x + (pts[i+1].x-pts[i].x)*f; break; }
+    if (beat >= pts[pts.length-1].t) x = pts[pts.length-1].x;
+  }
+  return { sy, x };
+}
+function showCursor(beat, follow) {
+  const c = beat == null ? null : cursorAt(beat);
+  S.pages.forEach((p, i) => {
+    if (!p.line) return;
+    if (!c || c.sy.page !== i) { p.line.style.display = p.band.style.display = "none"; return; }
+    p.line.setAttribute("x1", c.x); p.line.setAttribute("x2", c.x); p.line.setAttribute("y1", c.sy.y0); p.line.setAttribute("y2", c.sy.y1);
+    p.band.setAttribute("x", c.sy.xStart); p.band.setAttribute("width", Math.max(0, c.x - c.sy.xStart));
+    p.band.setAttribute("y", c.sy.y0); p.band.setAttribute("height", c.sy.y1 - c.sy.y0);
+    p.line.style.display = p.band.style.display = "";
+  });
+  if (c && follow) {
+    const p = S.pages[c.sy.page], r = p.line.getBoundingClientRect(), bar = $("bar").offsetHeight;
+    const out = r.bottom > innerHeight - bar - 8 || r.top < 8 || r.left < 12 || r.right > innerWidth - 12;
+    const now = performance.now();
+    if ((out || follow === "force") && now - (S.lastScroll||0) > 700) {
+      S.lastScroll = now;
+      const room = innerHeight - bar;
+      // 세로: 연주 중인 단이 화면 위쪽 1/3쯤 오게, 가로: 빨간 선이 가운데 오게
+      const vw = $("viewer");
+      window.scrollTo({ top: window.scrollY + r.top - room*0.3, behavior: "smooth" });
+      vw.scrollTo({ left: vw.scrollLeft + (r.left - vw.getBoundingClientRect().left) - vw.clientWidth/2, behavior: "smooth" });
+    }
+  }
+}
+function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0"); }
+function updateTime(beat) {
+  const spb = 60 / +$("bpm").value;
+  $("time").textContent = fmtTime(beat*spb) + " / " + fmtTime(totalBeats()*spb);
+}
+
+function drawRoll(playPos) {
+  const cv = $("roll"), g = cv.getContext("2d");
+  g.clearRect(0,0,cv.width,cv.height);
+  if (!S.notes.length) return;
+  const tb = totalBeats() || 1;
+  const ms = S.notes.filter(n=>!n.tied).map(n=>n.midi+(+$("tr").value));
+  const lo = Math.min(...ms)-1, hi = Math.max(...ms)+1;
+  const ph = cv.height/(hi-lo+1);
+  S.notes.filter(n => !n.tied).forEach(n => {
+    const m = n.midi + (+$("tr").value);
+    g.fillStyle = n.on ? (n.track ? "#dd6b20" : "#2b6cb0") : "#ccc";
+    g.fillRect(n.start/tb*cv.width, cv.height-(m-lo+1)*ph, Math.max(1.5,n.beats/tb*cv.width-1), Math.max(2,ph-0.5));
+  });
+  if (playPos != null) { g.fillStyle = "rgba(229,62,62,.9)"; g.fillRect(playPos/tb*cv.width,0,2,cv.height); }
+}
+
+// ───────────────── 재생 ─────────────────
+function ensureCtx(){ if(!S.ctx) S.ctx = new (window.AudioContext||window.webkitAudioContext)(); if (S.ctx.state==="suspended") S.ctx.resume(); return S.ctx; }
+
+const INST = {
+  violin:{ n:"바이올린 🎻", prog:40 }, viola:{ n:"비올라", prog:41 }, cello:{ n:"첼로", prog:42 },
+  bass:{ n:"콘트라베이스", prog:43 }, piano:{ n:"피아노 🎹", prog:0 }, flute:{ n:"플루트", prog:73 }
+};
+function autoInst(track) {
+  const ns = S.notes.filter(n => n.track === track);
+  if (!ns.length) return "piano";
+  const cnt = {}; ns.forEach(n => cnt[n.clef] = (cnt[n.clef]||0)+1);
+  const clef = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const avg = ns.reduce((a,n)=>a+n.midi,0)/ns.length;
+  if ($("clef").value === "grand") return "piano";
+  if (clef === "bass") return avg < 40 ? "bass" : "cello";
+  if (clef === "alto" || clef === "tenor") return avg > 57 ? "viola" : "cello";
+  return avg < 58 ? "viola" : "violin";
+}
+const instOf = track => (S.instSet && S.instSet[track]) || autoInst(track);
+function buildParts() {
+  const el = $("parts"), tracks = [...new Set(S.notes.map(n=>n.track))].sort((a,b)=>a-b);
+  el.innerHTML = "";
+  tracks.forEach(t => {
+    const row = document.createElement("label"); row.className = "partrow";
+    row.innerHTML = `<span class="pdot" style="background:${t?"#dd6b20":"#2b6cb0"}"></span><span>${t+1}번째 오선</span>`;
+    const sel = document.createElement("select");
+    sel.innerHTML = Object.keys(INST).map(k=>`<option value="${k}">${INST[k].n}</option>`).join("");
+    sel.value = instOf(t);
+    sel.onchange = () => { S.instSet[t] = sel.value; if (S.playing) { startPlay(); } };
+    row.appendChild(sel); el.appendChild(row);
+  });
+}
+
+function voice(ctx, midi, t, dur, inst) {
+  if (inst === "violin" || inst === "viola" || inst === "cello" || inst === "bass") return bowed(ctx, midi, t, dur, inst);
+  if (inst === "flute") return flute(ctx, midi, t, dur);
+  return piano(ctx, midi, t, dur);
+}
+function bowed(ctx, midi, t, dur, inst) {
+  const f = 440 * Math.pow(2, (midi-69)/12);
+  const P = { violin:[6,.07,5.8,.006], viola:[5,.08,5.4,.006], cello:[4,.11,5,.007], bass:[3,.14,4.6,.008] }[inst];
+  const end = t + Math.max(0.15, dur), g = ctx.createGain();
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 1.2;
+  lp.frequency.value = Math.min(7000, f*P[0]);
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+  o.type = "sawtooth"; o2.type = "sawtooth"; o.frequency.value = f; o2.frequency.value = f; o2.detune.value = 7; 
+  const lfo = ctx.createOscillator(), lg = ctx.createGain();
+  lfo.frequency.value = P[2]; lg.gain.value = f*P[3];
+  lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+  const sg = ctx.createGain(); sg.gain.value = 0.5;
+  o.connect(sg); o2.connect(sg); sg.connect(lp); lp.connect(g); g.connect(S.master);
+  const a = Math.min(P[1], dur*0.4);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.45, t+a);
+  g.gain.setValueAtTime(0.4, Math.max(t+a, end-0.05));
+  g.gain.exponentialRampToValueAtTime(0.0001, end+0.12);
+  lfo.start(t); o.start(t); o2.start(t); lfo.stop(end+0.2); o.stop(end+0.2); o2.stop(end+0.2);
+}
+function flute(ctx, midi, t, dur) {
+  const f = 440 * Math.pow(2, (midi-69)/12), end = t + Math.max(0.15, dur), g = ctx.createGain();
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o.type = "sine"; o2.type = "triangle"; o.frequency.value = f; o2.frequency.value = f*2; g2.gain.value = 0.12;
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5; lg.gain.value = f*0.004; lfo.connect(lg); lg.connect(o.frequency);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(S.master);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t+Math.min(0.06,dur*0.4));
+  g.gain.setValueAtTime(0.45, Math.max(t+0.06, end-0.05)); g.gain.exponentialRampToValueAtTime(0.0001, end+0.1);
+  lfo.start(t); o.start(t); o2.start(t); lfo.stop(end+0.2); o.stop(end+0.2); o2.stop(end+0.2);
+}
+function piano(ctx, midi, t, dur) {
+  const f = 440 * Math.pow(2, (midi-69)/12);
+  const g = ctx.createGain();
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+  o1.type = "triangle"; o2.type = "sine"; o1.frequency.value = f; o2.frequency.value = f*2;
+  const g2 = ctx.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g);
+  o1.connect(g); g.connect(S.master);
+  const end = t + Math.max(0.12, dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.18, t+Math.min(0.4, dur*0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, end+0.15);
+  o1.start(t); o2.start(t); o1.stop(end+0.2); o2.stop(end+0.2);
+}
+
+function startPlay() {
+  if (!S.notes.length) return;
+  stopPlay();
+  const ctx = ensureCtx();
+  S.master = ctx.createGain(); S.master.gain.value = 0.35; S.master.connect(ctx.destination);
+  const spb = 60 / +$("bpm").value, tr = +$("tr").value;
+  const t0 = ctx.currentTime + 0.1; S.t0 = t0; S.playing = true;
+  S.notes.forEach(n => {
+    if (!n.on || n.tied) return;
+    const t = t0 + n.start*spb, d = n.beats*spb*0.95;
+    voice(ctx, n.midi+tr, t, d, instOf(n.track));
+    S.timers.push(setTimeout(()=>{ n.el && n.el.classList.add("on"); }, Math.max(0,(t-ctx.currentTime)*1000)));
+    S.timers.push(setTimeout(()=>{ n.el && n.el.classList.remove("on"); }, Math.max(0,(t+d-ctx.currentTime)*1000)));
+  });
+  const endT = totalBeats()*spb;
+  S.timers.push(setTimeout(stopPlay, (endT+0.6)*1000));
+  S.spb = spb; S.lastScroll = 0;
+  $("play").textContent = "⏸"; 
+  showCursor(0, "force");
+  const tick = () => {
+    if (!S.playing) return;
+    const beat = Math.max(0, (ctx.currentTime - t0)/spb);
+    drawRoll(beat); showCursor(beat, true); updateTime(beat);
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+function stopPlay() {
+  S.playing = false;
+  S.timers.forEach(clearTimeout); S.timers = [];
+  if (S.master) { try { S.master.disconnect(); } catch(e){} S.master = null; }
+  S.notes.forEach(n => n.el && n.el.classList.remove("on"));
+  $("play").textContent = "▶";
+  showCursor(null);
+  if (S.notes.length) { drawRoll(); updateTime(0); }
+}
+
+// ───────────────── MIDI 파일 ─────────────────
+function vlq(v){ const out=[v&0x7f]; while((v>>=7)) out.unshift((v&0x7f)|0x80); return out; }
+function buildMidi() {
+  const PPQ = 480, bpm = +$("bpm").value, tr = +$("tr").value;
+  const trackIds = [...new Set(S.notes.map(n=>n.track))].sort();
+  const tracks = [];
+  // 템포 트랙
+  const mpq = Math.round(60000000/bpm);
+  tracks.push([0,0xff,0x51,3,(mpq>>16)&255,(mpq>>8)&255,mpq&255, 0,0xff,0x2f,0]);
+  for (const ti of trackIds) {
+    const ev = [];
+    S.notes.filter(n=>n.track===ti && n.on && !n.tied).forEach(n => {
+      const m = Math.max(0, Math.min(127, n.midi+tr));
+      ev.push({ t:Math.round(n.start*PPQ), on:1, m });
+      ev.push({ t:Math.round((n.start+n.beats*0.95)*PPQ), on:0, m });
+    });
+    ev.sort((a,b)=> a.t-b.t || a.on-b.on);
+    const ch = Math.min(15, ti >= 9 ? ti+1 : ti), ik = instOf(ti);
+    const nm = Array.from(ik.charAt(0).toUpperCase()+ik.slice(1)+" "+(ti+1)).map(c=>c.charCodeAt(0));
+    const bytes = [0,0xff,0x03,nm.length,...nm, 0,0xc0|ch,INST[ik].prog];
+    let last = 0;
+    for (const e of ev) { bytes.push(...vlq(e.t-last), (e.on?0x90:0x80)|ch, e.m, e.on?80:0); last = e.t; }
+    bytes.push(0,0xff,0x2f,0);
+    tracks.push(bytes);
+  }
+  const chunks = [];
+  const u32 = v => [(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255], u16 = v => [(v>>8)&255,v&255];
+  chunks.push(...Array.from("MThd").map(c=>c.charCodeAt(0)), ...u32(6), ...u16(1), ...u16(tracks.length), ...u16(PPQ));
+  for (const t of tracks) chunks.push(...Array.from("MTrk").map(c=>c.charCodeAt(0)), ...u32(t.length), ...t);
+  return new Uint8Array(chunks);
+}
+async function download() {
+  const bytes = buildMidi(), name = (S.fileName || "score") + ".mid";
+  // claude.ai 뷰어 안에서는 downloads 기능으로 저장, 그 밖(로컬 파일/브라우저)에서는 일반 다운로드
+  try {
+    const dl = self.claude && claude.use ? await claude.use("downloads") : null;
+    if (dl) { await dl.save({ filename: name, data: bytes }); return; }
+  } catch (e) { if (e && /declin|cancel|denied/i.test(String(e.message||e.code||e))) return; }
+  const blob = new Blob([bytes], { type:"audio/midi" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+// ───────────────── UI ─────────────────
+$("editbtn").onclick = () => {
+  S.edit = !S.edit; $("editbtn").classList.toggle("on", S.edit);
+  $("editbtn").textContent = S.edit ? "✏️ 추가 모드 켜짐 (누르면 끔)" : "✏️ 빠진 음표 추가";
+  $("edithint").style.display = S.edit ? "" : "none";
+  S.pages.forEach(p => p.svg.classList.toggle("editing", S.edit));
+};
+$("pages").addEventListener("click", e => {
+  if (!S.edit || e.target.closest(".nh")) return;
+  const pi = S.pages.findIndex(p => p.svg.contains(e.target) || p.svg === e.target || p.svg.parentElement.contains(e.target));
+  if (pi < 0) return;
+  const svg = S.pages[pi].svg, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null;
+  for (const sy of S.systems) if (sy.page === pi && sy.staves) for (const st of sy.staves) {
+    const dist = Math.abs(q.y - (st.y0+st.y4)/2);
+    if (dist < st.d*4.5 && (!best || dist < best.dist)) best = { sy, st, dist };
+  }
+  if (!best) return;
+  const { sy, st } = best;
+  const pos = Math.max(-6, Math.min(16, Math.round((st.y4 - q.y) / (st.d/2))));
+  const idx = CLEF_BASE[st.clef] + pos, step = ((idx%7)+7)%7;
+  let alter = 0;
+  if (st.key > 0 && SHARP_ORDER.slice(0,st.key).includes(step)) alter = 1;
+  if (st.key < 0 && FLAT_ORDER.slice(0,-st.key).includes(step)) alter = -1;
+  // x → 시각 (줄의 대응표를 거꾸로)
+  const pts = sy.pts; let t = pts[0].t;
+  if (q.x >= pts[pts.length-1].x) t = pts[pts.length-1].t;
+  else for (let i=0;i+1<pts.length;i++) if (q.x >= pts[i].x && q.x <= pts[i+1].x) { const f = (q.x-pts[i].x)/Math.max(1,pts[i+1].x-pts[i].x); t = pts[i].t + f*(pts[i+1].t-pts[i].t); break; }
+  t = Math.round(t*4)/4;
+  const note = { sys:S.systems.indexOf(sy), midi: midiOf(idx, alter), start:t, beats:+$("addlen").value, track:st.track, clef:st.clef, page:pi, px:q.x, py:st.y4 - pos*st.d/2, r:st.d*0.75, on:true, pos, added:true };
+  S.notes.push(note); drawOverlays(); buildParts(); drawRoll(); updateTime(0);
+});
+$("analyze").onclick = analyze;
+$("play").onclick = () => S.playing ? stopPlay() : startPlay();
+$("stop").onclick = stopPlay;
+$("dl").onclick = download;
+$("bpm").oninput = () => { $("bpmv").textContent = $("bpm").value; if (S.notes.length) { const s=totalBeats()*60/+$("bpm").value; $("stat").textContent = $("stat").textContent.replace(/약 \d+초/, `약 ${Math.round(s)}초`); if (!S.playing) updateTime(0); } };
+$("tr").oninput = () => { $("trv").textContent = $("tr").value; drawOverlays(); drawRoll(); };
+$("clef").onchange = () => S.pages.length && analyze();
+$("key").onchange = () => S.pages.length && analyze();
+$("ts").onchange = () => S.pages.length && analyze();
+S.zoom = 1;
+function setZoom(z) {
+  S.zoom = Math.max(1, Math.min(4, z));
+  S.pages.forEach(p => p.svg.parentElement.style.width = (S.zoom*100) + "%");
+  $("zout").disabled = S.zoom <= 1; $("zin").disabled = S.zoom >= 4;
+}
+$("zin").onclick = () => setZoom(S.zoom + 0.5);
+$("zout").onclick = () => setZoom(S.zoom - 0.5);
+setZoom(1);
+// 폰에서는 설정을 접어 두고 악보를 크게 보여 준다. 설정이 필요할 때만 펼친다.
+if (matchMedia("(min-width: 700px)").matches) $("setcard").open = true;
+window.S = S; window.__loadFile = loadFile;
+</script>
+</body>
+</html>
